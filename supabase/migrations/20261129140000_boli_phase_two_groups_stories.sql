@@ -51,7 +51,7 @@ drop policy if exists "Members read group memberships" on public.boli_group_memb
 create policy "Members read group memberships" on public.boli_group_members for select to authenticated using (true);
 drop policy if exists "Members join public BOLI groups" on public.boli_group_members;
 create policy "Members join public BOLI groups" on public.boli_group_members for insert to authenticated with check (
-  user_id = auth.uid() and exists (select 1 from public.boli_groups g where g.id = group_id)
+  user_id = auth.uid() and (role = 'member' or exists (select 1 from public.boli_groups g where g.id = group_id and g.created_by = auth.uid()))
 );
 drop policy if exists "Members leave BOLI groups" on public.boli_group_members;
 create policy "Members leave BOLI groups" on public.boli_group_members for delete to authenticated using (user_id = auth.uid() and role <> 'admin');
@@ -68,7 +68,7 @@ create policy "Authors delete their group posts" on public.boli_group_posts for 
 drop policy if exists "Members read active BOLI stories" on public.boli_stories;
 create policy "Members read active BOLI stories" on public.boli_stories for select to authenticated using (expires_at > now());
 drop policy if exists "Members publish own BOLI stories" on public.boli_stories;
-create policy "Members publish own BOLI stories" on public.boli_stories for insert to authenticated with check (user_id = auth.uid() and expires_at <= now() + interval '25 hours' and expires_at > now());
+create policy "Members publish own BOLI stories" on public.boli_stories for insert to authenticated with check (user_id = auth.uid() and (media_path is null or (storage.foldername(media_path))[1] = auth.uid()::text) and expires_at <= now() + interval '24 hours' and expires_at > now());
 drop policy if exists "Members delete own BOLI stories" on public.boli_stories;
 create policy "Members delete own BOLI stories" on public.boli_stories for delete to authenticated using (user_id = auth.uid());
 
@@ -86,3 +86,8 @@ drop policy if exists "Members upload their own BOLI story media" on storage.obj
 create policy "Members upload their own BOLI story media" on storage.objects for insert to authenticated with check (bucket_id='boli-stories' and (storage.foldername(name))[1]=auth.uid()::text);
 drop policy if exists "Members delete their own BOLI story media" on storage.objects;
 create policy "Members delete their own BOLI story media" on storage.objects for delete to authenticated using (bucket_id='boli-stories' and (storage.foldername(name))[1]=auth.uid()::text);
+
+drop policy if exists "Visible BOLI story authors are readable" on public.boli_profiles;
+create policy "Visible BOLI story authors are readable" on public.boli_profiles for select to authenticated using (
+  exists (select 1 from public.boli_stories s where s.user_id = boli_profiles.user_id and s.expires_at > now())
+);
