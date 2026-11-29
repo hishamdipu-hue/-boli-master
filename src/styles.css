@@ -3076,3 +3076,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .boli-transfer-form>small{display:block;margin:8px 0 12px;color:rgba(222,238,235,.6);font-size:11px;line-height:1.5}
 .boli-transfer-form .primary-button{padding:13px;border-radius:10px}
 @media(max-width:420px){.boli-transfer-panel{padding:13px}.boli-transfer-heading{align-items:flex-start}.boli-transfer-toggle{padding:8px 11px}}
+
+/* Profile name editor: keep the input readable and prevent the Save button collapsing it on mobile */
+.shell-name-form{display:flex;align-items:stretch;gap:10px;width:100%;min-width:0}
+.shell-name-form input{display:block;flex:1 1 0;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(105,218,210,.42);border-radius:11px;background:rgba(3,18,25,.92);color:#f4f7f3!important;-webkit-text-fill-color:#f4f7f3;caret-color:#55e2d5;font:500 15px/1.35 inherit;outline:none;opacity:1}
+.shell-name-form input::placeholder{color:#8da9ad;opacity:1;-webkit-text-fill-color:#8da9ad}
+.shell-name-form input:focus{border-color:#55d9d0;box-shadow:0 0 0 3px rgba(64,210,200,.13)}
+.shell-name-form .primary-button{flex:0 0 auto;width:auto;min-width:112px;white-space:nowrap;padding:13px 16px}
+@media(max-width:380px){.shell-name-form{gap:7px}.shell-name-form input{padding:12px 10px;font-size:14px}.shell-name-form .primary-button{min-width:98px;padding:12px 10px;font-size:13px}}
