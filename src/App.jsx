@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { GitBranch, LogIn, LogOut, RefreshCw, ShieldCheck, Ship, AlertCircle, Waves, Sparkles, Plus, X, UserRound, UserPlus, Bell, Image as ImageIcon, BookOpen, MapPin, Clock, MessageCircle, Share2, Bookmark, Search } from 'lucide-react';
+import { GitBranch, LogIn, LogOut, RefreshCw, ShieldCheck, Ship, AlertCircle, Waves, Sparkles, Plus, X, UserRound, UserPlus, Bell, Image as ImageIcon, BookOpen, MapPin, Clock, MessageCircle, Share2, Bookmark, Search, UsersRound } from 'lucide-react';
 import { supabase } from './supabase';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
