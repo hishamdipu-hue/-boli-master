@@ -56,8 +56,9 @@ export default function PhaseTwo({ userId, userName }) {
       setProfiles(profileMap);
       const hydrated=await Promise.all(storyRows.map(async story=>{
         if(!story.media_path) return {...story,media_url:null};
-        const {data}=supabase.storage.from('boli-stories').getPublicUrl(story.media_path);
-        return {...story,media_url:data?.publicUrl||null};
+        const remainingSeconds=Math.max(1,Math.floor((new Date(story.expires_at).getTime()-Date.now())/1000));
+        const {data}=await supabase.storage.from('boli-stories').createSignedUrl(story.media_path,remainingSeconds);
+        return {...story,media_url:data?.signedUrl||null};
       }));
       setStories(hydrated);
       if(activeGroup&&!groupRows.some(x=>x.id===activeGroup.id))setActiveGroup(null);
@@ -120,7 +121,7 @@ export default function PhaseTwo({ userId, userName }) {
   }
   async function removeStory(story){
     setBusy(true);setError('');
-    try{const {error}=await supabase.from('boli_stories').delete().eq('id',story.id).eq('user_id',userId);if(error)throw error;setOpenedStory(null);setNotice('Your Story was removed.');await load();}
+    try{if(story.media_path){const {error:mediaError}=await supabase.storage.from('boli-stories').remove([story.media_path]);if(mediaError)throw mediaError;}const {error}=await supabase.from('boli_stories').delete().eq('id',story.id).eq('user_id',userId);if(error)throw error;setOpenedStory(null);setNotice('Your Story was removed.');await load();}
     catch(e){setError(e.message||'Could not remove this Story.');}
     finally{setBusy(false);}
   }
