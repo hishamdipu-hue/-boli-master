@@ -14,6 +14,7 @@ export default function Reels({ userId, userName }) {
   const [openComments,setOpenComments]=useState({});
   const [drafts,setDrafts]=useState({});
   const [search,setSearch]=useState('');
+  const [feedSort,setFeedSort]=useState('latest');
   const [creatorFilter,setCreatorFilter]=useState(null);
   const [showCreate,setShowCreate]=useState(false);
   const [caption,setCaption]=useState('');
@@ -72,6 +73,17 @@ export default function Reels({ userId, userName }) {
 
   useEffect(()=>{load();},[load]);
   useEffect(()=>{if(!preview)return;return()=>URL.revokeObjectURL(preview)},[preview]);
+  useEffect(()=>{
+    const videos=[...document.querySelectorAll('.reel-video')];
+    if(!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const video=entry.target;
+      if(entry.isIntersecting&&entry.intersectionRatio>=0.6){video.play().catch(()=>{});}
+      else video.pause();
+    }),{threshold:[0,0.6,1]});
+    videos.forEach(video=>observer.observe(video));
+    return()=>observer.disconnect();
+  },[reels,visibleReels]);
   useEffect(()=>{const target=new URLSearchParams(window.location.search).get('reel');if(target&&reels.some(r=>r.id===target)){setCreatorFilter(null);document.getElementById('reel-'+target)?.scrollIntoView({behavior:'smooth',block:'center'});}},[reels]);
 
   const visibleReels=useMemo(()=>{
@@ -79,8 +91,9 @@ export default function Reels({ userId, userName }) {
     if(creatorFilter)result=result.filter(r=>r.created_by===creatorFilter);
     const term=search.trim().toLowerCase();
     if(term)result=result.filter(r=>(r.caption||'').toLowerCase().includes(term)||(profiles[r.created_by]?.name||'').toLowerCase().includes(term));
+    result=[...result].sort((a,b)=>feedSort==='popular'?((bolis[b.id]||0)-(bolis[a.id]||0)||new Date(b.created_at)-new Date(a.created_at)):new Date(b.created_at)-new Date(a.created_at));
     return result;
-  },[reels,creatorFilter,search,profiles]);
+  },[reels,creatorFilter,search,profiles,feedSort,bolis]);
 
   async function publish(e){
     e.preventDefault();
@@ -152,13 +165,14 @@ export default function Reels({ userId, userName }) {
   return <section className="content-view reels-view">
     <div className="reels-heading"><div><span className="eyebrow">BOLI · VIDEO STORIES</span><h1>Reels</h1><p className="muted">Short videos from the people and islands of our community.</p></div><button type="button" className="primary-button reels-create-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={17}/> Create Reel</button></div>
     <div className="reels-tools"><label className="reels-search"><Search size={17}/><input value={search} onChange={e=>{setSearch(e.target.value);setCreatorFilter(null)}} placeholder="Discover videos or creators"/></label>{creatorFilter&&<button className="reels-filter-clear" onClick={()=>setCreatorFilter(null)}>Clear creator filter <X size={14}/></button>}</div>
+    <div className="reels-discovery-tabs"><button type="button" className={feedSort==='latest'?'active':''} onClick={()=>setFeedSort('latest')}>Latest</button><button type="button" className={feedSort==='popular'?'active':''} onClick={()=>setFeedSort('popular')}>Most Boli</button><span>{visibleReels.length} videos</span></div>
     {error&&<div className="phase-two-alert error">{error}<button onClick={()=>setError('')}>×</button></div>}{notice&&<div className="phase-two-alert success">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
     {showCreate&&<form className="reels-create-panel" onSubmit={publish}><div className="reels-create-top"><strong>Publish a Reel</strong><button type="button" className="phase-two-icon-button" onClick={()=>setShowCreate(false)}><X size={17}/></button></div><label>Video caption<textarea rows="3" maxLength="2200" value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Tell the BOLI community about this moment…" required/></label><label className="phase-two-file-label"><Video size={17}/>{videoFile?videoFile.name:'Choose a video'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={e=>{const f=e.target.files?.[0]||null;setVideoFile(f);setPreview(f?URL.createObjectURL(f):'')}}/></label>{preview&&<video className="reels-upload-preview" src={preview} controls playsInline/>}<small className="muted">MP4, WebM or MOV · Maximum 100 MB. Your video is visible to signed-in BOLI members.</small><button className="primary-button" type="submit" disabled={busy||!videoFile||!caption.trim()}>{busy?'Publishing…':'Publish Reel'}</button></form>}
     {activeCreator&&<div className="reels-creator-panel"><button className="phase-two-icon-button" onClick={()=>{setActiveCreator(null);setCreatorFilter(null)}}><X size={16}/></button><div className="reels-creator-avatar">{profiles[activeCreator]?.avatar?<img src={profiles[activeCreator].avatar} alt=""/>:<UserRound size={24}/>}</div><strong>{profiles[activeCreator]?.name||'BOLI member'}</strong><span>{creatorReels.length} Reels published · Showing creator videos</span></div>}
     {loading&&<div className="phase-two-loading"><RefreshCw size={15}/> Loading Reels…</div>}
     <div className="reels-feed">{visibleReels.map(reel=><article className="reel-card" id={'reel-'+reel.id} key={reel.id}>
       <div className="reel-author-row"><button type="button" className="reel-author-button" onClick={()=>{setActiveCreator(reel.created_by);setCreatorFilter(reel.created_by)}}><span className="reel-avatar">{profiles[reel.created_by]?.avatar?<img src={profiles[reel.created_by].avatar} alt=""/>:(profiles[reel.created_by]?.name||'B').slice(0,1).toUpperCase()}</span><span><strong>{profiles[reel.created_by]?.name||'BOLI member'}</strong><small>{new Date(reel.created_at).toLocaleDateString()}</small></span></button>{reel.created_by===userId&&<button type="button" className="reel-delete" title="Delete your Reel" onClick={()=>remove(reel)} disabled={busy}><Trash2 size={16}/></button>}</div>
-      {reel.media_url?<video className="reel-video" src={reel.media_url} controls playsInline preload="metadata"/>:<div className="reel-video-missing"><Video size={30}/><span>Video is unavailable. Refresh to try again.</span></div>}
+      {reel.media_url?<video className="reel-video" src={reel.media_url} controls playsInline muted loop preload="metadata"/>:<div className="reel-video-missing"><Video size={30}/><span>Video is unavailable. Refresh to try again.</span></div>}
       <p className="reel-caption">{reel.caption}</p>
       <div className="reel-actions"><button type="button" className={myBolis.includes(reel.id)?'active':''} onClick={()=>toggleBoli(reel)} disabled={busy}><Heart size={17}/><span>Boli</span><b>{bolis[reel.id]||0}</b></button><button type="button" onClick={()=>setOpenComments(v=>({...v,[reel.id]:!v[reel.id]}))}><MessageCircle size={17}/><span>Comment</span><b>{(comments[reel.id]||[]).length}</b></button><button type="button" onClick={()=>share(reel)}><Share2 size={17}/><span>Share</span></button></div>
       {openComments[reel.id]&&<div className="reel-comments">{(comments[reel.id]||[]).map(c=><div className="reel-comment" key={c.id}><strong>{c.author_name||'BOLI member'}</strong><span>{c.body}</span></div>)}{!(comments[reel.id]||[]).length&&<small className="muted">Be the first to comment.</small>}<form onSubmit={e=>postComment(e,reel.id)}><input maxLength="1500" value={drafts[reel.id]||''} onChange={e=>setDrafts(v=>({...v,[reel.id]:e.target.value}))} placeholder="Write a comment…" required/><button type="submit" disabled={busy||!(drafts[reel.id]||'').trim()}><Send size={16}/></button></form></div>}
