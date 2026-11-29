@@ -73,6 +73,17 @@ export default function Reels({ userId, userName }) {
 
   useEffect(()=>{load();},[load]);
   useEffect(()=>{if(!preview)return;return()=>URL.revokeObjectURL(preview)},[preview]);
+  useEffect(()=>{const target=new URLSearchParams(window.location.search).get('reel');if(target&&reels.some(r=>r.id===target)){setCreatorFilter(null);document.getElementById('reel-'+target)?.scrollIntoView({behavior:'smooth',block:'center'});}},[reels]);
+
+  const visibleReels=useMemo(()=>{
+    let result=reels;
+    if(creatorFilter)result=result.filter(r=>r.created_by===creatorFilter);
+    const term=search.trim().toLowerCase();
+    if(term)result=result.filter(r=>(r.caption||'').toLowerCase().includes(term)||(profiles[r.created_by]?.name||'').toLowerCase().includes(term));
+    result=[...result].sort((a,b)=>feedSort==='popular'?((bolis[b.id]||0)-(bolis[a.id]||0)||new Date(b.created_at)-new Date(a.created_at)):new Date(b.created_at)-new Date(a.created_at));
+    return result;
+  },[reels,creatorFilter,search,profiles,feedSort,bolis]);
+
   useEffect(()=>{
     const videos=[...document.querySelectorAll('.reel-video')];
     if(!('IntersectionObserver' in window))return;
@@ -84,16 +95,6 @@ export default function Reels({ userId, userName }) {
     videos.forEach(video=>observer.observe(video));
     return()=>observer.disconnect();
   },[reels,visibleReels]);
-  useEffect(()=>{const target=new URLSearchParams(window.location.search).get('reel');if(target&&reels.some(r=>r.id===target)){setCreatorFilter(null);document.getElementById('reel-'+target)?.scrollIntoView({behavior:'smooth',block:'center'});}},[reels]);
-
-  const visibleReels=useMemo(()=>{
-    let result=reels;
-    if(creatorFilter)result=result.filter(r=>r.created_by===creatorFilter);
-    const term=search.trim().toLowerCase();
-    if(term)result=result.filter(r=>(r.caption||'').toLowerCase().includes(term)||(profiles[r.created_by]?.name||'').toLowerCase().includes(term));
-    result=[...result].sort((a,b)=>feedSort==='popular'?((bolis[b.id]||0)-(bolis[a.id]||0)||new Date(b.created_at)-new Date(a.created_at)):new Date(b.created_at)-new Date(a.created_at));
-    return result;
-  },[reels,creatorFilter,search,profiles,feedSort,bolis]);
 
   async function publish(e){
     e.preventDefault();
