@@ -67,6 +67,7 @@ export default function PhaseTwo({ userId, userName }) {
   },[userId,activeGroup?.id]);
 
   useEffect(()=>{load();},[load]);
+  useEffect(()=>{const timer=setInterval(()=>load(),60000);return()=>clearInterval(timer)},[load]);
   useEffect(()=>()=>{if(storyPreview)URL.revokeObjectURL(storyPreview)},[storyPreview]);
 
   async function createGroup(e){
