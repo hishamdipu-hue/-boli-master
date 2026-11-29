@@ -56,8 +56,8 @@ export default function PhaseTwo({ userId, userName }) {
       setProfiles(profileMap);
       const hydrated=await Promise.all(storyRows.map(async story=>{
         if(!story.media_path) return {...story,media_url:null};
-        const {data}=await supabase.storage.from('boli-memories').createSignedUrl(story.media_path,3600);
-        return {...story,media_url:data?.signedUrl||null};
+        const {data}=supabase.storage.from('boli-stories').getPublicUrl(story.media_path);
+        return {...story,media_url:data?.publicUrl||null};
       }));
       setStories(hydrated);
       if(activeGroup&&!groupRows.some(x=>x.id===activeGroup.id))setActiveGroup(null);
@@ -109,7 +109,7 @@ export default function PhaseTwo({ userId, userName }) {
         if(storyFile.size>20*1024*1024)throw new Error('Choose a photo or video smaller than 20 MB.');
         if(!/^image\//.test(storyFile.type)&&!/^video\//.test(storyFile.type))throw new Error('Stories support photos and videos.');
         path=userId+'/stories/'+Date.now()+'-'+storyFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');kind=storyFile.type.startsWith('video/')?'video':'image';
-        const {error}=await supabase.storage.from('boli-memories').upload(path,storyFile,{upsert:false,contentType:storyFile.type});
+        const {error}=await supabase.storage.from('boli-stories').upload(path,storyFile,{upsert:false,contentType:storyFile.type});
         if(error)throw error;
       }
       const {error}=await supabase.from('boli_stories').insert({user_id:userId,body:storyDraft.trim()||null,media_path:path,media_type:kind,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
