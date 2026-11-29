@@ -73,10 +73,15 @@ drop policy if exists "Members delete own BOLI stories" on public.boli_stories;
 create policy "Members delete own BOLI stories" on public.boli_stories for delete to authenticated using (user_id = auth.uid());
 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('boli-stories','boli-stories',true,20971520,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
-on conflict (id) do update set public=true,file_size_limit=20971520,allowed_mime_types=excluded.allowed_mime_types;
+values ('boli-stories','boli-stories',false,20971520,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+on conflict (id) do update set public=false,file_size_limit=20971520,allowed_mime_types=excluded.allowed_mime_types;
 drop policy if exists "BOLI story media is publicly readable" on storage.objects;
-create policy "BOLI story media is publicly readable" on storage.objects for select to public using (bucket_id='boli-stories');
+create policy "Members read active BOLI story media" on storage.objects for select to authenticated using (
+  bucket_id='boli-stories' and (
+    (storage.foldername(name))[1]=auth.uid()::text
+    or exists (select 1 from public.boli_stories s where s.media_path=name and s.expires_at>now())
+  )
+);
 drop policy if exists "Members upload their own BOLI story media" on storage.objects;
 create policy "Members upload their own BOLI story media" on storage.objects for insert to authenticated with check (bucket_id='boli-stories' and (storage.foldername(name))[1]=auth.uid()::text);
 drop policy if exists "Members delete their own BOLI story media" on storage.objects;
