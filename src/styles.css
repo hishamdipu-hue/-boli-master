@@ -3062,3 +3062,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .topbar-actions .user-corner-button{width:40px;height:40px;flex-basis:40px}
   .topbar-actions .seal-button{gap:5px;padding:6px 4px;font-size:10px}
 }
+
+
+/* BOLI member-to-member wallet transfer */
+.boli-transfer-panel{margin-top:14px;padding:16px;border:1px solid rgba(110,202,190,.24);border-radius:16px;background:linear-gradient(135deg,rgba(17,57,61,.42),rgba(8,27,41,.72))}
+.boli-transfer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.boli-transfer-heading h3{margin:5px 0;color:#e2f1eb;font-size:16px}
+.boli-transfer-heading p{margin:4px 0 0;color:rgba(222,238,235,.68);font-size:12px;line-height:1.5}
+.boli-transfer-toggle{flex:0 0 auto;border:1px solid rgba(115,215,193,.5);border-radius:999px;background:rgba(36,113,100,.25);color:#a8e5d1;padding:9px 14px;font-size:12px;font-weight:700}
+.boli-transfer-form{margin-top:12px;padding-top:10px;border-top:1px solid rgba(117,211,203,.16)}
+.boli-transfer-form label{margin:10px 0;color:#b2c9c7;font-size:12px}
+.boli-transfer-form input{padding:12px;border-radius:10px}
+.boli-transfer-form>small{display:block;margin:8px 0 12px;color:rgba(222,238,235,.6);font-size:11px;line-height:1.5}
+.boli-transfer-form .primary-button{padding:13px;border-radius:10px}
+@media(max-width:420px){.boli-transfer-panel{padding:13px}.boli-transfer-heading{align-items:flex-start}.boli-transfer-toggle{padding:8px 11px}}
