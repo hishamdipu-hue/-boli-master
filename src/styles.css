@@ -3022,3 +3022,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .memory-comment-compose button{flex:0 0 auto;padding:9px 14px;border:1px solid rgba(126,212,207,.35);border-radius:999px;background:rgba(16,48,55,.72);color:#bfe8e1;font-size:12px;font-weight:600}
 .memory-comment-compose button:disabled{opacity:.45}
 @media(max-width:480px){.social-memory-actions{gap:5px;flex-wrap:wrap}.social-memory-actions button{min-height:36px;padding:7px 10px;font-size:11px}.memory-comment-compose{gap:6px}}
+
+
+/* Social row: high-specificity mobile-safe theme override. */
+.flow-card .social-memory-actions{display:flex!important;align-items:center!important;gap:0!important;width:100%!important;margin:12px 0 14px!important;padding:5px 0!important;border-top:1px solid rgba(115,190,190,.16)!important;border-bottom:1px solid rgba(115,190,190,.16)!important;background:transparent!important}
+.flow-card .social-memory-actions button{display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:40px!important;height:auto!important;margin:0!important;padding:8px 6px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:#9bb8bf!important;font:500 12px/1.2 'DM Sans',sans-serif!important;white-space:nowrap!important}
+.flow-card .social-memory-actions button+button{border-left:1px solid rgba(115,190,190,.14)!important}
+.flow-card .social-memory-actions button svg{width:15px!important;height:15px!important;flex:0 0 15px!important;color:#7fc9c5!important;stroke-width:1.8!important}
+.flow-card .social-memory-actions button:hover,.flow-card .social-memory-actions button:focus-visible{background:rgba(53,129,132,.12)!important;color:#d9eeea!important;outline:0!important}
+.flow-card .social-memory-actions button[aria-pressed=true]{color:#e5cd91!important;background:rgba(196,157,77,.08)!important}
+.flow-card .social-memory-actions button[aria-pressed=true] svg{color:#e5cd91!important}
+.flow-card .social-memory-actions button:disabled{opacity:.5!important;cursor:wait!important}
+@media(max-width:380px){.flow-card .social-memory-actions button{gap:5px!important;font-size:11px!important;padding:8px 3px!important}.flow-card .social-memory-actions button svg{width:14px!important;height:14px!important;flex-basis:14px!important}}
