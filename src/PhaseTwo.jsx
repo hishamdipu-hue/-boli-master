@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from './supabase';
+import { UsersRound, Plus, Camera, Send, Clock3, X, Image as ImageIcon, RefreshCw } from 'lucide-react';
+
+export default function PhaseTwo({ userId, userName }) {
+  const [view,setView]=useState('groups');
+  const [groups,setGroups]=useState([]);
+  const [members,setMembers]=useState([]);
+  const [posts,setPosts]=useState([]);
+  const [stories,setStories]=useState([]);
+  const [profiles,setProfiles]=useState({});
+  const [loading,setLoading]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [showCreate,setShowCreate]=useState(false);
+  const [groupName,setGroupName]=useState('');
+  const [groupAtoll,setGroupAtoll]=useState('');
+  const [groupIsland,setGroupIsland]=useState('');
+  const [groupDescription,setGroupDescription]=useState('');
+  const [activeGroup,setActiveGroup]=useState(null);
+  const [postDraft,setPostDraft]=useState('');
+  const [storyDraft,setStoryDraft]=useState('');
+  const [storyFile,setStoryFile]=useState(null);
+  const [storyPreview,setStoryPreview]=useState('');
+  const [openedStory,setOpenedStory]=useState(null);
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    setLoading(true); setError('');
+    try {
+      const now = new Date().toISOString();
+      const [g,m,s] = await Promise.all([
+        supabase.from('boli_groups').select('id,name,description,atoll,island,created_by,created_at').order('created_at',{ascending:false}),
+        supabase.from('boli_group_members').select('group_id,user_id,role,joined_at'),
+        supabase.from('boli_stories').select('id,user_id,body,media_path,media_type,expires_at,created_at').gt('expires_at',now).order('created_at',{ascending:false}).limit(80)
+      ]);
+      if(g.error) throw g.error; if(m.error) throw m.error; if(s.error) throw s.error;
+      const groupRows=g.data||[], memberRows=m.data||[], storyRows=s.data||[];
+      setGroups(groupRows); setMembers(memberRows);
+      const myGroups=memberRows.filter(x=>x.user_id===userId).map(x=>x.group_id);
+      const {data:p,error:pe}=myGroups.length
+        ? await supabase.from('boli_group_posts').select('id,group_id,author_id,body,created_at').in('group_id',myGroups).order('created_at',{ascending:false}).limit(100)
+        : {data:[],error:null};
+      if(pe) throw pe;
+      setPosts(p||[]);
+      const profileIds=[...new Set([...storyRows.map(x=>x.user_id),...(p||[]).map(x=>x.author_id)])];
+      let profileRows=[];
+      if(profileIds.length){
+        const {data,error:profileError}=await supabase.from('boli_profiles').select('user_id,vessel_name,avatar_path').in('user_id',profileIds);
+        if(profileError) throw profileError;
+        profileRows=data||[];
+      }
+      const profileMap={};
+      profileRows.forEach(x=>{profileMap[x.user_id]={name:x.vessel_name||'BOLI member',avatar:x.avatar_path?supabase.storage.from('boli-avatars').getPublicUrl(x.avatar_path).data.publicUrl:null};});
+      setProfiles(profileMap);
+      const hydrated=await Promise.all(storyRows.map(async story=>{
+        if(!story.media_path) return {...story,media_url:null};
+        const remainingSeconds=Math.max(1,Math.floor((new Date(story.expires_at).getTime()-Date.now())/1000));
+        const {data}=await supabase.storage.from('boli-stories').createSignedUrl(story.media_path,remainingSeconds);
+        return {...story,media_url:data?.signedUrl||null};
+      }));
+      setStories(hydrated);
+      if(activeGroup&&!groupRows.some(x=>x.id===activeGroup.id))setActiveGroup(null);
+    } catch(e){setError(e.message||'Could not load Groups and Stories.');}
+    finally{setLoading(false);}
+  },[userId,activeGroup?.id]);
+
+  useEffect(()=>{load();},[load]);
+  useEffect(()=>{const timer=setInterval(()=>load(),60000);return()=>clearInterval(timer)},[load]);
+  useEffect(()=>()=>{if(storyPreview)URL.revokeObjectURL(storyPreview)},[storyPreview]);
+
+  async function createGroup(e){
+    e.preventDefault(); if(!groupName.trim())return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      const {data,error}=await supabase.from('boli_groups').insert({name:groupName.trim(),description:groupDescription.trim()||null,atoll:groupAtoll.trim()||null,island:groupIsland.trim()||null,created_by:userId}).select('id').single();
+      if(error)throw error;
+      const {error:joinError}=await supabase.from('boli_group_members').insert({group_id:data.id,user_id:userId,role:'admin'});
+      if(joinError)throw joinError;
+      setGroupName('');setGroupDescription('');setGroupAtoll('');setGroupIsland('');setShowCreate(false);setNotice('Your BOLI community has been created.');await load();
+    }catch(e){setError(e.message||'Could not create this community.');}
+    finally{setBusy(false);}
+  }
+  async function joinGroup(group){
+    setBusy(true);setError('');
+    try{const {error}=await supabase.from('boli_group_members').insert({group_id:group.id,user_id:userId,role:'member'});if(error)throw error;setNotice('You joined '+group.name+'.');await load();}
+    catch(e){setError(e.message||'Could not join this community.');}
+    finally{setBusy(false);}
+  }
+  async function leaveGroup(group){
+    if(group.created_by===userId){setError('The community creator cannot leave their own group.');return;}
+    setBusy(true);setError('');
+    try{const {error}=await supabase.from('boli_group_members').delete().eq('group_id',group.id).eq('user_id',userId);if(error)throw error;if(activeGroup?.id===group.id)setActiveGroup(null);setNotice('You left '+group.name+'.');await load();}
+    catch(e){setError(e.message||'Could not leave this community.');}
+    finally{setBusy(false);}
+  }
+  async function publishPost(e){
+    e.preventDefault();if(!activeGroup||!postDraft.trim())return;
+    setBusy(true);setError('');
+    try{const {error}=await supabase.from('boli_group_posts').insert({group_id:activeGroup.id,author_id:userId,body:postDraft.trim()});if(error)throw error;setPostDraft('');setNotice('Your update was shared with the community.');await load();}
+    catch(e){setError(e.message||'Could not publish your update.');}
+    finally{setBusy(false);}
+  }
+  async function publishStory(e){
+    e.preventDefault();if(!storyDraft.trim()&&!storyFile)return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      let path=null,kind=null;
+      if(storyFile){
+        if(storyFile.size>20*1024*1024)throw new Error('Choose a photo or video smaller than 20 MB.');
+        if(!/^image\//.test(storyFile.type)&&!/^video\//.test(storyFile.type))throw new Error('Stories support photos and videos.');
+        path=userId+'/stories/'+Date.now()+'-'+storyFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');kind=storyFile.type.startsWith('video/')?'video':'image';
+        const {error}=await supabase.storage.from('boli-stories').upload(path,storyFile,{upsert:false,contentType:storyFile.type});
+        if(error)throw error;
+      }
+      const {error}=await supabase.from('boli_stories').insert({user_id:userId,body:storyDraft.trim()||null,media_path:path,media_type:kind,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
+      if(error)throw error;
+      setStoryDraft('');setStoryFile(null);setStoryPreview('');setNotice('Your Story is live for 24 hours.');await load();
+    }catch(e){setError(e.message||'Could not publish your Story.');}
+    finally{setBusy(false);}
+  }
+  async function removeStory(story){
+    setBusy(true);setError('');
+    try{if(story.media_path){const {error:mediaError}=await supabase.storage.from('boli-stories').remove([story.media_path]);if(mediaError)throw mediaError;}const {error}=await supabase.from('boli_stories').delete().eq('id',story.id).eq('user_id',userId);if(error)throw error;setOpenedStory(null);setNotice('Your Story was removed.');await load();}
+    catch(e){setError(e.message||'Could not remove this Story.');}
+    finally{setBusy(false);}
+  }
+  const myGroupIds=new Set(members.filter(x=>x.user_id===userId).map(x=>x.group_id));
+  const myGroups=groups.filter(x=>myGroupIds.has(x.id));
+  const groupMembers=activeGroup?members.filter(x=>x.group_id===activeGroup.id):[];
+  const groupPosts=activeGroup?posts.filter(x=>x.group_id===activeGroup.id):[];
+  const storyTime=story=>Math.max(0,Math.ceil((new Date(story.expires_at)-Date.now())/3600000));
+  return <section className="content-view phase-two-view">
+    <div className="eyebrow">BOLI COMMUNITY NETWORK · PHASE 2</div>
+    <h1>Commons</h1>
+    <p className="muted">Gather around your island, share what matters, and let moments travel through the community.</p>
+    <div className="phase-two-switch"><button className={view==='groups'?'active':''} onClick={()=>{setView('groups');setActiveGroup(null)}}><UsersRound size={16}/> Island Communities</button><button className={view==='stories'?'active':''} onClick={()=>setView('stories')}><Clock3 size={16}/> 24-hour Stories</button></div>
+    {error&&<div className="phase-two-alert error">{error}<button onClick={()=>setError('')}><X size={14}/></button></div>}
+    {notice&&<div className="phase-two-alert success">{notice}<button onClick={()=>setNotice('')}><X size={14}/></button></div>}
+    {view==='groups'&&<><div className="phase-two-heading"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h2>{activeGroup?activeGroup.name:'Island Communities'}</h2></div>{!activeGroup&&<button className="primary-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={16}/> Create group</button>}</div>
+      {activeGroup?<><button className="phase-two-back" onClick={()=>setActiveGroup(null)}>← All communities</button><div className="phase-two-group-hero"><span className="phase-two-group-icon"><UsersRound size={24}/></span><div><h3>{activeGroup.name}</h3><p>{activeGroup.description||'A BOLI community for sharing and preserving local stories.'}</p><small>{activeGroup.island||'Maldives'}{activeGroup.atoll?' · '+activeGroup.atoll+' Atoll':''} · {groupMembers.length} members</small></div></div><form className="phase-two-compose" onSubmit={publishPost}><textarea rows="2" maxLength="3000" value={postDraft} onChange={e=>setPostDraft(e.target.value)} placeholder="Share an update with this community…" required/><button className="primary-button" type="submit" disabled={busy||!postDraft.trim()}><Send size={15}/> Share</button></form><div className="phase-two-post-list">{groupPosts.length?groupPosts.map(post=><article className="phase-two-post" key={post.id}><div className="phase-two-post-author"><span className="phase-two-avatar">{(profiles[post.author_id]?.name||'B').slice(0,1).toUpperCase()}</span><div><strong>{profiles[post.author_id]?.name||'BOLI member'}</strong><small>{new Date(post.created_at).toLocaleString()}</small></div></div><p>{post.body}</p></article>):<div className="phase-two-empty">This community is ready for its first update.</div>}</div><button className="phase-two-leave" onClick={()=>leaveGroup(activeGroup)} disabled={busy||activeGroup.created_by===userId}>{activeGroup.created_by===userId?'You created this community':'Leave community'}</button></>
+      :<>{showCreate&&<form className="phase-two-create" onSubmit={createGroup}><div className="phase-two-heading"><div><span className="eyebrow">START A NEW CIRCLE</span><h3>Create a community</h3></div><button type="button" className="phase-two-icon-button" onClick={()=>setShowCreate(false)}><X size={17}/></button></div><label>Community name<input required maxLength="70" value={groupName} onChange={e=>setGroupName(e.target.value)} placeholder="e.g. Addu Heritage Circle"/></label><label>What is this community about?<textarea rows="3" maxLength="500" value={groupDescription} onChange={e=>setGroupDescription(e.target.value)} placeholder="Share its purpose…"/></label><div className="phase-two-fields"><label>Atoll<input maxLength="60" value={groupAtoll} onChange={e=>setGroupAtoll(e.target.value)} placeholder="Type atoll"/></label><label>Island<input maxLength="80" value={groupIsland} onChange={e=>setGroupIsland(e.target.value)} placeholder="Type island"/></label></div><button className="primary-button" type="submit" disabled={busy||!groupName.trim()}>{busy?'Creating…':'Create community'}</button></form>}<div className="phase-two-section-label"><span>YOUR COMMUNITIES</span><b>{myGroups.length}</b></div>{myGroups.map(group=><button className="phase-two-group-card joined" key={group.id} onClick={()=>setActiveGroup(group)}><span className="phase-two-group-icon"><UsersRound size={21}/></span><span><strong>{group.name}</strong><small>{group.island||'Maldives'}{group.atoll?' · '+group.atoll+' Atoll':''}</small><small>{members.filter(x=>x.group_id===group.id).length} members · Joined</small></span><b>Open ›</b></button>)}<div className="phase-two-section-label"><span>DISCOVER COMMUNITIES</span><b>{groups.filter(g=>!myGroupIds.has(g.id)).length}</b></div>{groups.filter(g=>!myGroupIds.has(g.id)).map(group=><article className="phase-two-group-card" key={group.id}><span className="phase-two-group-icon"><UsersRound size={21}/></span><span><strong>{group.name}</strong><small>{group.island||'Maldives'}{group.atoll?' · '+group.atoll+' Atoll':''}</small><small>{members.filter(x=>x.group_id===group.id).length} members</small></span><button className="phase-two-join" onClick={()=>joinGroup(group)} disabled={busy}>Join</button></article>)}{!groups.length&&<div className="phase-two-empty">No communities yet. Create the first island circle.</div>}</>}
+    </>}
+    {view==='stories'&&<><div className="phase-two-heading"><div><span className="eyebrow">MOMENTS THAT FADE, MEMORIES THAT STAY</span><h2>Stories</h2></div><span className="phase-two-expiry">24 HOURS</span></div><form className="phase-two-create phase-two-story-form" onSubmit={publishStory}><label>Share a moment<textarea rows="2" maxLength="500" value={storyDraft} onChange={e=>setStoryDraft(e.target.value)} placeholder="What is happening around you?"/></label><label className="phase-two-file-label"><Camera size={17}/> {storyFile?storyFile.name:'Add a photo or video'}<input type="file" accept="image/*,video/*" onChange={e=>{const f=e.target.files?.[0]||null;setStoryFile(f);setStoryPreview(f?URL.createObjectURL(f):'')}}/></label>{storyPreview&&(storyFile?.type.startsWith('video/')?<video className="phase-two-preview" src={storyPreview} controls/>:<img className="phase-two-preview" src={storyPreview} alt="Story preview"/>)}<button className="primary-button" type="submit" disabled={busy||(!storyDraft.trim()&&!storyFile)}>{busy?'Publishing…':'Share Story'}</button><small className="muted">Stories disappear from BOLI after 24 hours. Maximum media size: 20 MB.</small></form><div className="phase-two-section-label"><span>RECENT STORIES</span><b>{stories.length}</b></div><div className="phase-two-story-grid">{stories.map(story=><button type="button" className="phase-two-story-card" key={story.id} onClick={()=>setOpenedStory(story)}><span className="phase-two-story-ring">{profiles[story.user_id]?.avatar?<img src={profiles[story.user_id].avatar} alt=""/>:<span>{(profiles[story.user_id]?.name||'B').slice(0,1).toUpperCase()}</span>}</span><strong>{story.user_id===userId?'Your Story':profiles[story.user_id]?.name||'BOLI member'}</strong><small>{storyTime(story)}h left</small></button>)}</div>{stories.length===0&&<div className="phase-two-empty">No active Stories yet. Share the first moment.</div>}</>}
+    {loading&&<div className="phase-two-loading"><RefreshCw size={15}/> Updating Commons…</div>}
+    {openedStory&&<div className="phase-two-story-backdrop" onClick={e=>{if(e.target===e.currentTarget)setOpenedStory(null)}}><section className="phase-two-story-viewer"><button className="phase-two-icon-button" onClick={()=>setOpenedStory(null)}><X size={18}/></button><div className="phase-two-story-owner">{profiles[openedStory.user_id]?.name||'BOLI member'} · {storyTime(openedStory)}h left</div>{openedStory.media_url&&(openedStory.media_type==='video'?<video src={openedStory.media_url} controls autoPlay playsInline/>:<img src={openedStory.media_url} alt="BOLI Story"/>)}{openedStory.body&&<p>{openedStory.body}</p>}{openedStory.user_id===userId&&<button className="phase-two-leave" onClick={()=>removeStory(openedStory)} disabled={busy}>Delete Story</button>}</section></div>}
+  </section>;
+}
