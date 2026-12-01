@@ -163,7 +163,7 @@ export default function Reels({ userId, userName }) {
   }
 
   const creatorReels=activeCreator?reels.filter(r=>r.created_by===activeCreator):[];
-  const creatorBoliRanks=Object.entries(reels.reduce((acc,reel)=>{acc[reel.created_by]=(acc[reel.created_by]||0)+(bolis[reel.id]||0);return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const creatorBoliRanks=Object.entries(reels.reduce((acc,reel)=>{acc[reel.created_by]=(acc[reel.created_by]||0)+(bolis[reel.id]||0);return acc;},{})).sort((a,b)=>b[1]-a[1]);
   const creatorHighlights=Object.entries(reels.reduce((acc,reel)=>{const id=reel.created_by;acc[id]=(acc[id]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,12);
   return <section className="content-view reels-view">
     <div className="reels-heading"><div><span className="eyebrow">BOLI · VIDEO STORIES</span><h1>Reels</h1><p className="muted">Short videos from the people and islands of our community.</p></div><button type="button" className="primary-button reels-create-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={17}/> Create Reel</button></div>
