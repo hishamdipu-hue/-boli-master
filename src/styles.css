@@ -3378,3 +3378,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .reel-rank-avatar img{width:100%;height:100%;object-fit:cover;}
 .reel-boli-leaderboard li strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
 .reel-boli-leaderboard li>b{font-size:12px;color:#e7c96a;white-space:nowrap;}
+
+
+/* Keep BOLI's top bar clear of the Android/iOS status bar, like Facebook. */
+@media (max-width: 600px) {
+  .app-shell {
+    padding-top: max(34px, calc(14px + env(safe-area-inset-top))) !important;
+  }
+  .topbar {
+    min-height: 48px;
+    padding-top: 2px;
+    padding-bottom: 9px;
+  }
+}
