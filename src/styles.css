@@ -3368,3 +3368,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Offline friend presence is deliberately muted. */
 .friend-online-dot:not(.is-online){background:#71838b;box-shadow:none}
 .friend-online-dot.is-online{background:#63d6a4;box-shadow:0 0 8px rgba(99,214,164,.55)}
+
+/* Reel Boli earnings leaderboard */
+.reel-boli-leaderboard{margin:18px 0 22px;padding:16px;border:1px solid rgba(212,175,55,.2);border-radius:18px;background:linear-gradient(135deg,rgba(212,175,55,.07),rgba(8,20,34,.45));}
+.reel-boli-leaderboard ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;}
+.reel-boli-leaderboard li{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.025);}
+.reel-rank-number{width:22px;text-align:center;font-size:12px;font-weight:800;color:var(--muted,#9aa7b5);}
+.reel-rank-avatar{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:rgba(212,175,55,.15);font-weight:700;color:#e7c96a;}
+.reel-rank-avatar img{width:100%;height:100%;object-fit:cover;}
+.reel-boli-leaderboard li strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
+.reel-boli-leaderboard li>b{font-size:12px;color:#e7c96a;white-space:nowrap;}
