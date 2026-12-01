@@ -140,7 +140,7 @@ export default function PhaseTwo({ userId, userName }) {
   const groupPosts=activeGroup?posts.filter(x=>x.group_id===activeGroup.id):[];
   const storyTime=story=>Math.max(0,Math.ceil((new Date(story.expires_at)-Date.now())/3600000));
   return <section className="content-view phase-two-view">
-    <div className="eyebrow">BOLI COMMUNITY NETWORK · PHASE 2</div>
+    <div className="eyebrow">BOLI COMMUNITY NETWORK</div>
     <h1>Communities</h1>
     <p className="muted">Find your people, join island groups, and share updates.</p>
     <div className="phase-two-switch"><button className={view==='groups'?'active':''} onClick={()=>{setView('groups');setActiveGroup(null)}}><UsersRound size={16}/> Groups</button><button className={view==='stories'?'active':''} onClick={()=>setView('stories')}><Clock3 size={16}/> 24-hour Stories</button></div>
