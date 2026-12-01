@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
+import './social-preview-layouts.css';
 import { Play, Search, Plus, X, Heart, MessageCircle, Share2, Trash2, UserRound, Send, RefreshCw, Video } from 'lucide-react';
 
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
