@@ -76,3 +76,109 @@
   aspect-ratio: 9 / 16;
   object-fit: contain;
 }
+
+
+/* App-wide full-width social posts: remove narrow feed columns and card framing. */
+.app-shell {
+  width: 100% !important;
+  max-width: none !important;
+}
+.content-view,
+.flow-view,
+.reels-view,
+.phase-two-view {
+  width: 100% !important;
+  max-width: none !important;
+}
+.memory-list,
+.reels-feed,
+.phase-two-post-list {
+  width: 100% !important;
+  max-width: none !important;
+}
+.flow-card,
+.national-flow-card,
+.reel-card,
+.phase-two-post {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.flow-card {
+  display: block !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.flow-card > svg { display: none !important; }
+.memory-photo-frame,
+.flow-media,
+.flow-card > img,
+.flow-card > video,
+.reel-video,
+.reel-video-missing {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  border-radius: 0 !important;
+}
+.memory-photo-frame img,
+.flow-media,
+.flow-card > img,
+.flow-card > video {
+  width: 100% !important;
+}
+.flow-post-content {
+  padding: 14px 0 18px !important;
+}
+.reel-card {
+  background: transparent !important;
+  padding-bottom: 14px !important;
+}
+.reel-video {
+  max-height: 82vh !important;
+}
+.reels-feed {
+  gap: 18px !important;
+}
+.phase-two-post {
+  padding: 14px 0 !important;
+  background: transparent !important;
+}
+.phase-two-create,
+.reels-create-panel {
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 760px) {
+  .app-shell {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .content-view {
+    margin-top: 28px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .flow-view > .flow-card,
+  .flow-view > .national-flow-card,
+  .reels-view > .reels-feed,
+  .phase-two-view > .phase-two-post-list {
+    width: calc(100% + 28px) !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+  }
+  .flow-card .memory-photo-frame,
+  .flow-card .flow-media,
+  .reel-card .reel-video {
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+}
