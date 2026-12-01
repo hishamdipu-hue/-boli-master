@@ -439,3 +439,20 @@
   .phase-two-view .phase-two-group-card{min-height:72px!important}
   .phase-two-view .phase-two-group-icon{flex-basis:44px!important;width:44px!important;height:44px!important}
 }
+
+
+/* Facebook-inspired Communities directory controls */
+.phase-two-view .phase-two-search{
+  display:flex;align-items:center;gap:11px;
+  min-height:46px;margin:0 0 20px;padding:0 14px;
+  border:1px solid rgba(170,205,207,.16);border-radius:12px;
+  background:rgba(255,255,255,.055);color:rgba(225,239,240,.62);
+}
+.phase-two-view .phase-two-search input{
+  width:100%;min-width:0;border:0;outline:0;background:transparent;
+  color:#e8f3f3;font:inherit;font-size:14px;
+}
+.phase-two-view .phase-two-search input::placeholder{color:rgba(225,239,240,.48)}
+.phase-two-view .phase-two-section-label{margin-top:20px!important}
+.phase-two-view .phase-two-group-card{cursor:pointer}
+.phase-two-view .phase-two-group-card:hover{background:rgba(255,255,255,.035)!important}
