@@ -456,3 +456,47 @@
 .phase-two-view .phase-two-section-label{margin-top:20px!important}
 .phase-two-view .phase-two-group-card{cursor:pointer}
 .phase-two-view .phase-two-group-card:hover{background:rgba(255,255,255,.035)!important}
+
+
+/* Island Feed — shared visual language with BOLI Flow */
+.island-feed-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 16px}
+.island-feed-header h1{margin:7px 0 5px!important;font-size:clamp(30px,6vw,38px)!important;letter-spacing:-1px!important;font-weight:750!important}
+.island-feed-header p{margin:0!important;font-size:14px!important}
+.island-feed-header>.primary-button{flex:0 0 auto;min-height:42px;padding:0 14px!important;border-radius:10px!important;font-size:13px!important}
+.island-feed-tabs{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:14px -16px 18px;padding:0 16px 12px;border-bottom:1px solid rgba(145,190,194,.16)}
+.island-feed-tabs button{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:9px 14px;border:0;border-radius:9px;background:rgba(255,255,255,.045);color:rgba(226,239,240,.76);font-size:13px;font-weight:650}
+.island-feed-tabs button.active{background:rgba(58,188,179,.15);color:#a9e6df}
+.island-feed-community-strip{margin:12px 0 16px}
+.island-feed-strip-title,.island-feed-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.island-feed-community-scroll{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px}
+.island-feed-community-scroll>button{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:8px 12px;border:1px solid rgba(150,195,198,.14);border-radius:24px;background:rgba(255,255,255,.035);color:#e2edef;font-size:12px}
+.island-feed-community-scroll>button.selected{border-color:rgba(91,207,195,.5);background:rgba(55,190,179,.12)}
+.island-feed-community-scroll .phase-two-group-icon{width:30px!important;height:30px!important;flex-basis:30px!important;border-radius:50%!important}
+.island-feed-composer{margin:12px 0 18px;padding:14px;border:1px solid rgba(145,190,194,.16);border-radius:14px;background:rgba(255,255,255,.035)}
+.island-feed-composer-top{display:flex;align-items:center;gap:10px}
+.island-feed-composer-top select{min-width:0;flex:1;padding:9px 12px;border:1px solid rgba(145,190,194,.16);border-radius:9px;background:#0b2028;color:#e5eeee}
+.island-feed-composer textarea{width:100%;margin:12px 0;padding:12px;border:0;border-radius:10px;background:rgba(255,255,255,.045);color:#e8f1f1;resize:vertical;outline:none}
+.island-feed-composer textarea::placeholder{color:rgba(222,237,238,.48)}
+.island-feed-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.island-feed-composer-bottom .primary-button{min-height:38px;padding:0 15px!important;border-radius:9px!important}
+.island-feed-post{padding:16px 0;border-bottom:1px solid rgba(145,190,194,.17)}
+.island-feed-post>header{display:flex;align-items:center;gap:10px}
+.island-feed-post>header>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.island-feed-post>header strong{font-size:14px}
+.island-feed-post>header small{font-size:11px;color:rgba(222,237,238,.58)}
+.island-feed-post>header>button{border:0;background:transparent;color:#9cdbd5;font-size:12px;font-weight:650}
+.island-feed-post>p{margin:13px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;color:#e4eeee}
+.island-feed-empty{display:flex;align-items:flex-start;flex-direction:column;gap:10px;padding:25px 4px;color:rgba(226,239,240,.72)}
+.island-feed-empty>strong{color:#e5eeee;font-size:17px}
+.island-feed-empty>p{margin:0;max-width:460px;font-size:13px;line-height:1.5}
+.island-feed-empty>.primary-button{min-height:40px;border-radius:9px!important}
+.island-feed-discover{margin-top:26px;padding-top:16px;border-top:1px solid rgba(145,190,194,.16)}
+.island-feed-section-heading strong{font-size:14px}
+.island-feed-section-heading span{color:#d9bd82}
+@media(max-width:520px){
+ .island-feed-header{align-items:flex-start}
+ .island-feed-header>.primary-button{margin-top:20px;padding:0 10px!important;font-size:12px!important}
+ .island-feed-tabs{margin-left:-16px;margin-right:-16px}
+ .island-feed-composer{padding:12px;border-radius:12px}
+ .island-feed-post{padding:14px 0}
+}
