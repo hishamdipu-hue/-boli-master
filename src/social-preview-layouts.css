@@ -18,3 +18,39 @@
 .reel-actions button{flex:1;justify-content:center;border:0;border-radius:8px;background:rgba(255,255,255,.045);padding:10px 7px}
 .reel-comments{padding:12px 2px 6px}
 @media(max-width:520px){.reels-feed{gap:12px}.reel-card{padding-bottom:10px}.reel-video{max-height:70vh;border-radius:0}.reel-actions{gap:4px}.reel-actions button{padding:9px 4px}.phase-two-story-card.social-story-tile{flex-basis:108px;width:108px;height:178px}}
+
+
+/* Facebook-style media previews inside the Story and Reel composers */
+.phase-two-preview,
+.reels-upload-preview {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(72vh, 720px);
+  margin: 14px auto;
+  border: 1px solid rgba(130, 174, 183, .22);
+  border-radius: 14px;
+  background: #07131d;
+  object-fit: contain;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+}
+.phase-two-preview:where(img) {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.phase-two-preview:where(video),
+.reels-upload-preview:where(video) {
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
+.phase-two-story-form .phase-two-preview,
+.reels-create-panel .reels-upload-preview {
+  overflow: hidden;
+}
+@media (max-width: 520px) {
+  .phase-two-preview,
+  .reels-upload-preview {
+    max-height: 68vh;
+    border-radius: 10px;
+  }
+}
