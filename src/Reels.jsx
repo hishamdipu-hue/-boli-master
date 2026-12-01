@@ -30,7 +30,7 @@ export default function Reels({ userId, userName }) {
     if(!userId)return;
     setLoading(true);setError('');
     try{
-      const {data:rows,error:reelError}=await supabase.from('boli_reels').select('id,created_by,caption,media_path,duration_seconds,created_at').order('created_at',{ascending:false}).limit(100);
+      const {data:rows,error:reelError}=await supabase.from('boli_reels').select('id,created_by,caption,media_path,duration_seconds,created_at').order('created_at',{ascending:false}).limit(1000);
       if(reelError)throw reelError;
       const list=rows||[];
       const ids=[...new Set(list.map(r=>r.created_by))];
@@ -51,7 +51,7 @@ export default function Reels({ userId, userName }) {
       const reelIds=list.map(r=>r.id);
       if(reelIds.length){
         const [likeResult,commentResult]=await Promise.all([
-          supabase.from('boli_reel_bolis').select('reel_id,user_id').in('reel_id',reelIds),
+          supabase.from('boli_reel_bolis').select('reel_id,user_id'),
           supabase.from('boli_reel_comments').select('id,reel_id,author_id,body,created_at').in('reel_id',reelIds).order('created_at',{ascending:true}).limit(500)
         ]);
         if(likeResult.error)throw likeResult.error;if(commentResult.error)throw commentResult.error;
@@ -163,11 +163,13 @@ export default function Reels({ userId, userName }) {
   }
 
   const creatorReels=activeCreator?reels.filter(r=>r.created_by===activeCreator):[];
+  const creatorBoliRanks=Object.entries(reels.reduce((acc,reel)=>{acc[reel.created_by]=(acc[reel.created_by]||0)+(bolis[reel.id]||0);return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const creatorHighlights=Object.entries(reels.reduce((acc,reel)=>{const id=reel.created_by;acc[id]=(acc[id]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,12);
   return <section className="content-view reels-view">
     <div className="reels-heading"><div><span className="eyebrow">BOLI · VIDEO STORIES</span><h1>Reels</h1><p className="muted">Short videos from the people and islands of our community.</p></div><button type="button" className="primary-button reels-create-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={17}/> Create Reel</button></div>
     <div className="reels-tools"><label className="reels-search"><Search size={17}/><input value={search} onChange={e=>{setSearch(e.target.value);setCreatorFilter(null)}} placeholder="Discover videos or creators"/></label>{creatorFilter&&<button className="reels-filter-clear" onClick={()=>setCreatorFilter(null)}>Clear creator filter <X size={14}/></button>}</div>
     <div className="reels-discovery-tabs"><button type="button" className={feedSort==='latest'?'active':''} onClick={()=>setFeedSort('latest')}>Latest</button><button type="button" className={feedSort==='popular'?'active':''} onClick={()=>setFeedSort('popular')}>Most Boli</button><span>{visibleReels.length} videos</span></div>
+    {creatorBoliRanks.length>0&&<div className="reel-boli-leaderboard"><div className="reels-creators-heading"><strong>Reel Boli leaderboard</strong><span>Ranked by Boli received</span></div><ol>{creatorBoliRanks.map(([id,total],index)=><li key={id}><span className="reel-rank-number">{index+1}</span><span className="reel-rank-avatar">{profiles[id]?.avatar?<img src={profiles[id].avatar} alt=""/>:(profiles[id]?.name||'B').slice(0,1).toUpperCase()}</span><strong>{profiles[id]?.name||'BOLI member'}</strong><b>{total} Boli</b></li>)}</ol></div>}
     {creatorHighlights.length>0&&<div className="reels-creators"><div className="reels-creators-heading"><strong>Creators in BOLI</strong><span>Discover their videos</span></div><div className="reels-creators-strip">{creatorHighlights.map(([id,count])=><button type="button" className={creatorFilter===id?'active':''} key={id} onClick={()=>{setCreatorFilter(id);setActiveCreator(id)}}><span className="reels-creator-mini">{profiles[id]?.avatar?<img src={profiles[id].avatar} alt=""/>:(profiles[id]?.name||'B').slice(0,1).toUpperCase()}</span><b>{profiles[id]?.name||'BOLI member'}</b><small>{count} {count===1?'Reel':'Reels'}</small></button>)}</div></div>}
     {error&&<div className="phase-two-alert error">{error}<button onClick={()=>setError('')}>×</button></div>}{notice&&<div className="phase-two-alert success">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
     {showCreate&&<form className="reels-create-panel" onSubmit={publish}><div className="reels-create-top"><strong>Publish a Reel</strong><button type="button" className="phase-two-icon-button" onClick={()=>setShowCreate(false)}><X size={17}/></button></div><label>Video caption<textarea rows="3" maxLength="2200" value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Tell the BOLI community about this moment…" required/></label><label className="phase-two-file-label"><Video size={17}/>{videoFile?videoFile.name:'Choose a video'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={e=>{const f=e.target.files?.[0]||null;setVideoFile(f);setPreview(f?URL.createObjectURL(f):'')}}/></label>{preview&&<video className="reels-upload-preview" src={preview} controls playsInline/>}<small className="muted">MP4, WebM or MOV · Maximum 100 MB. Your video is visible to signed-in BOLI members.</small><button className="primary-button" type="submit" disabled={busy||!videoFile||!caption.trim()}>{busy?'Publishing…':'Publish Reel'}</button></form>}
