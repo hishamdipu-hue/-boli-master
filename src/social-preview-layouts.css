@@ -315,3 +315,127 @@
   .phase-two-view .phase-two-heading>.primary-button{padding:0 12px!important;font-size:12px!important}
   .phase-two-view .phase-two-switch button{font-size:12px!important}
 }
+
+
+/* Commons: Facebook-inspired community page hierarchy */
+.phase-two-view{
+  max-width:900px!important;
+  padding-top:14px!important;
+}
+.phase-two-view>h1{
+  font-size:34px!important;
+  line-height:1.12!important;
+  margin:8px 0 6px!important;
+  letter-spacing:-1.1px!important;
+}
+.phase-two-view>p.muted{
+  max-width:620px!important;
+  font-size:14px!important;
+  line-height:1.45!important;
+}
+.phase-two-view .phase-two-switch{
+  position:relative;
+  margin:18px 0 24px!important;
+  border-radius:11px!important;
+  background:rgba(255,255,255,.045)!important;
+  border-bottom:1px solid rgba(150,190,195,.16)!important;
+}
+.phase-two-view .phase-two-heading{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  margin:18px 0 12px!important;
+}
+.phase-two-view .phase-two-heading>div{
+  min-width:0;
+}
+.phase-two-view .phase-two-heading h2{
+  font-size:24px!important;
+  line-height:1.2!important;
+  margin:4px 0 0!important;
+}
+.phase-two-view .phase-two-heading>.primary-button{
+  min-height:40px!important;
+  padding:0 16px!important;
+  border-radius:9px!important;
+  font-size:13px!important;
+}
+.phase-two-view .phase-two-section-label{
+  display:flex!important;
+  align-items:center!important;
+  margin:25px 0 8px!important;
+  padding-bottom:8px!important;
+  border-bottom:1px solid rgba(160,195,198,.13);
+  font-size:11px!important;
+}
+.phase-two-view .phase-two-group-card{
+  display:flex!important;
+  align-items:center!important;
+  min-height:76px!important;
+  gap:13px!important;
+  margin:0!important;
+  padding:12px 4px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(160,195,198,.14)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  cursor:pointer;
+  transition:background .16s ease;
+}
+.phase-two-view .phase-two-group-card:hover{
+  background:rgba(255,255,255,.035)!important;
+}
+.phase-two-view .phase-two-group-icon{
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:48px!important;
+  border-radius:50%!important;
+  background:rgba(61,184,176,.13)!important;
+  color:#a9e6df!important;
+}
+.phase-two-view .phase-two-group-card>span:nth-child(2){
+  gap:3px!important;
+}
+.phase-two-view .phase-two-group-card strong{
+  font-size:15px!important;
+  font-weight:700!important;
+  line-height:1.25;
+}
+.phase-two-view .phase-two-group-card small{
+  font-size:12px!important;
+  line-height:1.35!important;
+  color:rgba(225,238,239,.66)!important;
+}
+.phase-two-view .phase-two-group-card>b{
+  margin-left:auto;
+  font-size:13px!important;
+  font-weight:650;
+}
+.phase-two-view .phase-two-join{
+  margin-left:auto;
+  min-width:64px;
+  padding:8px 14px!important;
+  border-radius:8px!important;
+  font-size:12px!important;
+  font-weight:650;
+}
+.phase-two-view .phase-two-create{
+  margin:12px 0 20px!important;
+  padding:16px!important;
+  border-radius:12px!important;
+  background:rgba(255,255,255,.035)!important;
+}
+.phase-two-view .phase-two-empty{
+  padding:22px 8px!important;
+  text-align:left!important;
+  color:rgba(225,238,239,.62)!important;
+}
+@media(max-width:520px){
+  .phase-two-view{padding-left:16px!important;padding-right:16px!important}
+  .phase-two-view>h1{font-size:32px!important}
+  .phase-two-view .phase-two-heading h2{font-size:22px!important}
+  .phase-two-view .phase-two-heading>.primary-button{min-height:39px!important;padding:0 12px!important}
+  .phase-two-view .phase-two-group-card{min-height:72px!important}
+  .phase-two-view .phase-two-group-icon{flex-basis:44px!important;width:44px!important;height:44px!important}
+}
