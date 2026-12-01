@@ -54,3 +54,25 @@
     border-radius: 10px;
   }
 }
+
+
+/* Edge-to-edge composer media, matching Facebook's full-width preview */
+.phase-two-story-form .phase-two-preview,
+.reels-create-panel .reels-upload-preview {
+  width: 100vw !important;
+  max-width: none !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  border-radius: 0 !important;
+  border-left: 0;
+  border-right: 0;
+}
+.phase-two-story-form .phase-two-preview:where(img) {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.phase-two-story-form .phase-two-preview:where(video),
+.reels-create-panel .reels-upload-preview:where(video) {
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
