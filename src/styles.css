@@ -3380,14 +3380,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .reel-boli-leaderboard li>b{font-size:12px;color:#e7c96a;white-space:nowrap;}
 
 
-/* Keep BOLI's top bar clear of the Android/iOS status bar, like Facebook. */
+/* Compact Facebook-style clearance below the phone status bar. */
 @media (max-width: 600px) {
   .app-shell {
-    padding-top: max(34px, calc(14px + env(safe-area-inset-top))) !important;
+    padding-top: max(12px, calc(4px + env(safe-area-inset-top))) !important;
   }
   .topbar {
-    min-height: 48px;
-    padding-top: 2px;
-    padding-bottom: 9px;
+    min-height: 46px;
+    padding-top: 0;
+    padding-bottom: 5px;
   }
 }
