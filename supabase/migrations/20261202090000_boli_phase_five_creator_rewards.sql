@@ -39,11 +39,11 @@ create policy "BOLI users can unfollow creators"
 
 -- Aggregate ledger and follows separately so follower counts cannot multiply earnings.
 create or replace view public.boli_creator_rankings
-with (security_invoker = true)
+with (security_invoker = false)
 as
 with earnings as (
   select l.user_id as creator_id,
-         coalesce(sum(l.amount) filter (where l.amount > 0), 0)::bigint as verified_boli_earned
+         coalesce(sum(l.amount) filter (where l.amount > 0 and l.event_type in ('reaction_earned', 'reel_boli_earned')), 0)::bigint as verified_boli_earned
   from public.boli_points_ledger l
   group by l.user_id
 ),
