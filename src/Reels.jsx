@@ -6,7 +6,7 @@ import { Play, Search, Plus, X, Heart, MessageCircle, Share2, Trash2, UserRound,
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const ALLOWED_VIDEO_TYPES = ['video/mp4','video/webm','video/quicktime','video/x-m4v'];
 
-export default function Reels({ userId, userName, creatorRankings = [], followedCreatorIds = [], creatorLoading = false, onToggleCreatorFollow = () => {}, busy = false }) {
+export default function Reels({ userId, userName, creatorRankings = [], followedCreatorIds = [], creatorLoading = false, onToggleCreatorFollow = () => {}, parentBusy = false }) {
   const [reels,setReels]=useState([]);
   const [profiles,setProfiles]=useState({});
   const [bolis,setBolis]=useState({});
@@ -174,7 +174,7 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
         <strong className="reel-rank-number">#{index+1}</strong>
         <button type="button" className="reels-creator-mini" aria-label={`Open ${creator.vessel_name||'creator'} profile`} onClick={()=>{setCreatorFilter(creator.creator_id);setActiveCreator(creator.creator_id)}}>{creator.avatar_path?<img src={supabase.storage.from('boli-avatars').getPublicUrl(creator.avatar_path).data.publicUrl} alt=""/>:(creator.vessel_name||'B').slice(0,1).toUpperCase()}</button>
         <div className="reels-creator-directory-info"><strong>{creator.vessel_name||'BOLI creator'}</strong><small>{Number(creator.follower_count||0).toLocaleString()} followers · {Number(creator.verified_boli_earned||0).toLocaleString()} BOLI earned</small></div>
-        {creator.creator_id!==userId&&<button type="button" className="text-button" disabled={busy} onClick={()=>onToggleCreatorFollow(creator.creator_id)}>{followedCreatorIds.includes(creator.creator_id)?'Following':'Follow'}</button>}
+        {creator.creator_id!==userId&&<button type="button" className="text-button" disabled={parentBusy} onClick={()=>onToggleCreatorFollow(creator.creator_id)}>{followedCreatorIds.includes(creator.creator_id)?'Following':'Follow'}</button>}
       </article>)}</div>}
     </section>
     <div className="reels-tools"><label className="reels-search"><Search size={17}/><input value={search} onChange={e=>{setSearch(e.target.value);setCreatorFilter(null)}} placeholder="Discover videos or creators"/></label>{creatorFilter&&<button className="reels-filter-clear" onClick={()=>setCreatorFilter(null)}>Clear creator filter <X size={14}/></button>}</div>
