@@ -177,19 +177,22 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
   const creatorHighlights=Object.entries(reels.reduce((acc,reel)=>{const id=reel.created_by;acc[id]=(acc[id]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,12);
   return <section className="content-view reels-view">
     <div className="reels-heading"><div><span className="eyebrow">BOLI · VIDEO STORIES</span><h1>Reels</h1><p className="muted">Short videos from the people and islands of our community.</p></div><button type="button" className="primary-button reels-create-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={17}/> Create Reel</button></div>
-    <div className="reels-creators-option">
-      <button type="button" className="reels-creators-option-button" aria-expanded={showAllCreators} onClick={()=>setShowAllCreators(v=>!v)}>
-        <UserRound size={17}/><span>Creators in BOLI</span><span className="reels-creators-option-count">{creatorRankings.length}</span><span aria-hidden="true">{showAllCreators?'−':'+'}</span>
-      </button>
-      {showAllCreators&&<section className="reels-creators-directory" aria-label="Creators in BOLI">
-        <div className="reels-creators-directory-head"><strong>Creators in BOLI</strong><button type="button" onClick={()=>setShowAllCreators(false)} aria-label="Close creators">Close</button></div>
-        {creatorLoading?<div className="phase-two-loading"><RefreshCw size={15}/> Loading creators…</div>:creatorRankings.length===0?<p className="muted">Creators will appear here as they share Reels.</p>:<div className="reels-creators-directory-list">{creatorRankings.map((creator,index)=><article className="reels-creators-directory-row" key={creator.creator_id}>
-          <button type="button" className="reels-creator-discovery-avatar" aria-label={`View Reels by ${creator.vessel_name||'creator'}`} onClick={()=>{setCreatorFilter(creator.creator_id);setActiveCreator(creator.creator_id);setShowAllCreators(false)}}>{creator.avatar_path?<img src={supabase.storage.from('boli-avatars').getPublicUrl(creator.avatar_path).data.publicUrl} alt=""/>:(creator.vessel_name||'B').slice(0,1).toUpperCase()}</button>
-          <div className="reels-creators-directory-details"><strong>{creator.vessel_name||'BOLI creator'}</strong><small>#{index+1} · {Number(creator.follower_count||0).toLocaleString()} followers</small></div>
-          {creator.creator_id!==userId&&<button type="button" className="reels-creator-follow" disabled={parentBusy} onClick={()=>onToggleCreatorFollow(creator.creator_id)}>{followedCreatorIds.includes(creator.creator_id)?'Following':'Follow'}</button>}
-        </article>)}</div>}
-      </section>}
-    </div>
+    <section className="reels-creators-strip" aria-label="Creators in BOLI">
+      <div className="reels-creators-strip-head">
+        <div><strong>Creators in BOLI</strong><small>Ranked by BOLI earned</small></div>
+        <button type="button" onClick={()=>setShowAllCreators(v=>!v)} aria-expanded={showAllCreators}>{showAllCreators?'Show less':'See all'} <span>{showAllCreators?'−':'→'}</span></button>
+      </div>
+      {creatorLoading?<div className="phase-two-loading"><RefreshCw size={15}/> Loading creators…</div>:creatorRankings.length===0?<p className="muted">Creators will appear here as they share in BOLI.</p>:<>
+        <div className="reels-creators-horizontal">
+          {creatorRankings.slice(0,showAllCreators?creatorRankings.length:5).map((creator,index)=><button type="button" className="reels-creator-chip" key={creator.creator_id} onClick={()=>{setCreatorFilter(creator.creator_id);setActiveCreator(creator.creator_id);setShowAllCreators(false)}} aria-label={`View ${creator.vessel_name||'creator'} profile and Reels`}>
+            <span className={`reels-creator-chip-avatar rank-${index+1}`}>{creator.avatar_path?<img src={supabase.storage.from('boli-avatars').getPublicUrl(creator.avatar_path).data.publicUrl} alt=""/>:(creator.vessel_name||'B').slice(0,1).toUpperCase()}{index===0&&<i>✦</i>}</span>
+            <span className="reels-creator-chip-rank">#{index+1}</span>
+            <strong>{creator.vessel_name||'BOLI creator'}</strong>
+            <small>{Number(creator.verified_boli_earned||0).toLocaleString()} Boli</small>
+          </button>)}
+        </div>
+      </>}
+    </section>
     <div className="reels-tools"><label className="reels-search"><Search size={17}/><input value={search} onChange={e=>{setSearch(e.target.value);setCreatorFilter(null)}} placeholder="Discover videos or creators"/></label>{creatorFilter&&<button className="reels-filter-clear" onClick={()=>setCreatorFilter(null)}>Clear creator filter <X size={14}/></button>}</div>
     <div className="reels-discovery-tabs"><button type="button" className={feedSort==='latest'?'active':''} onClick={()=>setFeedSort('latest')}>Latest</button><button type="button" className={feedSort==='popular'?'active':''} onClick={()=>setFeedSort('popular')}>Most Boli</button><span>{visibleReels.length} videos</span></div>
     {error&&<div className="phase-two-alert error">{error}<button onClick={()=>setError('')}>×</button></div>}{notice&&<div className="phase-two-alert success">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
