@@ -17,7 +17,7 @@ alter table public.boli_creator_follows enable row level security;
 drop policy if exists "BOLI users can read creator follows" on public.boli_creator_follows;
 create policy "BOLI users can read creator follows"
   on public.boli_creator_follows for select to authenticated
-  using (true);
+  using (follower_id = (select auth.uid()));
 
 drop policy if exists "BOLI users can follow creators" on public.boli_creator_follows;
 create policy "BOLI users can follow creators"
