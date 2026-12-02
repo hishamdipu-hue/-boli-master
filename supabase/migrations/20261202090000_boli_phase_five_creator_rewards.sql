@@ -37,20 +37,30 @@ create policy "BOLI users can unfollow creators"
   on public.boli_creator_follows for delete to authenticated
   using (follower_id = (select auth.uid()));
 
--- Rankings aggregate positive ledger credits only. No client-supplied totals are trusted.
+-- Aggregate ledger and follows separately so follower counts cannot multiply earnings.
 create or replace view public.boli_creator_rankings
 with (security_invoker = true)
 as
+with earnings as (
+  select l.user_id as creator_id,
+         coalesce(sum(l.amount) filter (where l.amount > 0), 0)::bigint as verified_boli_earned
+  from public.boli_points_ledger l
+  group by l.user_id
+),
+followers as (
+  select f.creator_id, count(*)::bigint as follower_count
+  from public.boli_creator_follows f
+  group by f.creator_id
+)
 select
   p.user_id as creator_id,
   p.vessel_name,
   p.avatar_path,
-  coalesce(sum(l.amount) filter (where l.amount > 0), 0)::bigint as verified_boli_earned,
-  count(distinct f.follower_id)::bigint as follower_count
+  coalesce(e.verified_boli_earned, 0)::bigint as verified_boli_earned,
+  coalesce(f.follower_count, 0)::bigint as follower_count
 from public.boli_profiles p
-left join public.boli_points_ledger l on l.user_id = p.user_id
-left join public.boli_creator_follows f on f.creator_id = p.user_id
-where p.status = 'approved'
-group by p.user_id, p.vessel_name, p.avatar_path;
+left join earnings e on e.creator_id = p.user_id
+left join followers f on f.creator_id = p.user_id
+where p.status = 'approved';
 
 grant select on public.boli_creator_rankings to authenticated;
