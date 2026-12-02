@@ -59,6 +59,8 @@ export default function PhaseTwo({ userId, userName }) {
       const hydratedPosts=await Promise.all((p||[]).map(async post=>{if(!post.media_path)return {...post,media_url:null};const {data}=await supabase.storage.from('boli-community').createSignedUrl(post.media_path,3600);return {...post,media_url:data?.signedUrl||null}}));
       setPosts(hydratedPosts);
       const postIds=(p||[]).map(x=>x.id);
+      // Keep comment grouping in the load() scope so profile hydration can use it.
+      const groupedComments={};
       if(postIds.length){
         const [reactionResult,commentResult,shareResult]=await Promise.all([
           supabase.from('boli_group_post_reactions').select('post_id,user_id').in('post_id',postIds),
@@ -68,7 +70,7 @@ export default function PhaseTwo({ userId, userName }) {
         if(reactionResult.error)throw reactionResult.error;if(commentResult.error)throw commentResult.error;if(shareResult.error)throw shareResult.error;
         const reactionCounts={};(reactionResult.data||[]).forEach(x=>reactionCounts[x.post_id]=(reactionCounts[x.post_id]||0)+1);
         setPostReactions(reactionCounts);setMyPostReactions((reactionResult.data||[]).filter(x=>x.user_id===userId).map(x=>x.post_id));
-        const groupedComments={};(commentResult.data||[]).forEach(x=>(groupedComments[x.post_id]||(groupedComments[x.post_id]=[])).push(x));
+        (commentResult.data||[]).forEach(x=>(groupedComments[x.post_id]||(groupedComments[x.post_id]=[])).push(x));
         const shareCounts={};(shareResult.data||[]).forEach(x=>shareCounts[x.post_id]=(shareCounts[x.post_id]||0)+1);setPostShareCounts(shareCounts);
       }else{setPostReactions({});setMyPostReactions([]);setPostComments({});setPostShareCounts({});}
       const profileIds=[...new Set([...storyRows.map(x=>x.user_id),...(p||[]).map(x=>x.author_id),...((postIds.length?Object.values((await supabase.from('boli_group_post_comments').select('author_id').in('post_id',postIds)).data||[]):[]).map(x=>x.author_id))])];
