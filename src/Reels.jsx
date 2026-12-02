@@ -6,7 +6,7 @@ import { Play, Search, Plus, X, Heart, MessageCircle, Share2, Trash2, UserRound,
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const ALLOWED_VIDEO_TYPES = ['video/mp4','video/webm','video/quicktime','video/x-m4v'];
 
-export default function Reels({ userId, userName }) {
+export default function Reels({ userId, userName, creatorRankings = [], followedCreatorIds = [], creatorLoading = false, onToggleCreatorFollow = () => {}, busy = false }) {
   const [reels,setReels]=useState([]);
   const [profiles,setProfiles]=useState({});
   const [bolis,setBolis]=useState({});
@@ -168,6 +168,15 @@ export default function Reels({ userId, userName }) {
   const creatorHighlights=Object.entries(reels.reduce((acc,reel)=>{const id=reel.created_by;acc[id]=(acc[id]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,12);
   return <section className="content-view reels-view">
     <div className="reels-heading"><div><span className="eyebrow">BOLI · VIDEO STORIES</span><h1>Reels</h1><p className="muted">Short videos from the people and islands of our community.</p></div><button type="button" className="primary-button reels-create-button" onClick={()=>setShowCreate(v=>!v)}><Plus size={17}/> Create Reel</button></div>
+    <section className="reels-creator-directory" aria-labelledby="reels-creator-directory-title">
+      <div className="reels-creators-heading"><strong id="reels-creator-directory-title">Discover creators</strong><span>Follow members and explore community rankings</span></div>
+      {creatorLoading?<div className="phase-two-loading"><RefreshCw size={15}/> Loading creators…</div>:creatorRankings.length===0?<p className="muted">Approved creators will appear here as verified earnings are recorded.</p>:<div className="reels-creator-directory-list">{creatorRankings.map((creator,index)=><article className="reels-creator-directory-row" key={creator.creator_id}>
+        <strong className="reel-rank-number">#{index+1}</strong>
+        <button type="button" className="reels-creator-mini" aria-label={`Open ${creator.vessel_name||'creator'} profile`} onClick={()=>{setCreatorFilter(creator.creator_id);setActiveCreator(creator.creator_id)}}>{creator.avatar_path?<img src={supabase.storage.from('boli-avatars').getPublicUrl(creator.avatar_path).data.publicUrl} alt=""/>:(creator.vessel_name||'B').slice(0,1).toUpperCase()}</button>
+        <div className="reels-creator-directory-info"><strong>{creator.vessel_name||'BOLI creator'}</strong><small>{Number(creator.follower_count||0).toLocaleString()} followers · {Number(creator.verified_boli_earned||0).toLocaleString()} BOLI earned</small></div>
+        {creator.creator_id!==userId&&<button type="button" className="text-button" disabled={busy} onClick={()=>onToggleCreatorFollow(creator.creator_id)}>{followedCreatorIds.includes(creator.creator_id)?'Following':'Follow'}</button>}
+      </article>)}</div>}
+    </section>
     <div className="reels-tools"><label className="reels-search"><Search size={17}/><input value={search} onChange={e=>{setSearch(e.target.value);setCreatorFilter(null)}} placeholder="Discover videos or creators"/></label>{creatorFilter&&<button className="reels-filter-clear" onClick={()=>setCreatorFilter(null)}>Clear creator filter <X size={14}/></button>}</div>
     <div className="reels-discovery-tabs"><button type="button" className={feedSort==='latest'?'active':''} onClick={()=>setFeedSort('latest')}>Latest</button><button type="button" className={feedSort==='popular'?'active':''} onClick={()=>setFeedSort('popular')}>Most Boli</button><span>{visibleReels.length} videos</span></div>
     {creatorBoliRanks.length>0&&<div className="reel-boli-leaderboard"><div className="reels-creators-heading"><strong>Reel Boli leaderboard</strong><span>Ranked by Boli received</span></div><ol>{creatorBoliRanks.map(([id,total],index)=><li key={id}><span className="reel-rank-number">{index+1}</span><span className="reel-rank-avatar">{profiles[id]?.avatar?<img src={profiles[id].avatar} alt=""/>:(profiles[id]?.name||'B').slice(0,1).toUpperCase()}</span><strong>{profiles[id]?.name||'BOLI member'}</strong><b>{total} Boli</b></li>)}</ol></div>}
