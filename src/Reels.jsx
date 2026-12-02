@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 import './social-preview-layouts.css';
+import { shareBoliContent } from './shareContent';
 import { Play, Search, Plus, X, Heart, MessageCircle, Share2, Trash2, UserRound, Send, RefreshCw, Video } from 'lucide-react';
 
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -12,6 +13,7 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
   const [bolis,setBolis]=useState({});
   const [myBolis,setMyBolis]=useState([]);
   const [comments,setComments]=useState({});
+  const [shareCounts,setShareCounts]=useState({});
   const [openComments,setOpenComments]=useState({});
   const [drafts,setDrafts]=useState({});
   const [search,setSearch]=useState('');
@@ -52,13 +54,15 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
       setProfiles(profileMap);setReels(hydrated);
       const reelIds=list.map(r=>r.id);
       if(reelIds.length){
-        const [likeResult,commentResult]=await Promise.all([
+        const [likeResult,commentResult,shareResult]=await Promise.all([
           supabase.from('boli_reel_bolis').select('reel_id,user_id'),
-          supabase.from('boli_reel_comments').select('id,reel_id,author_id,body,created_at').in('reel_id',reelIds).order('created_at',{ascending:true}).limit(500)
+          supabase.from('boli_reel_comments').select('id,reel_id,author_id,body,created_at').in('reel_id',reelIds).order('created_at',{ascending:true}).limit(500),
+          supabase.from('boli_reel_shares').select('reel_id').in('reel_id',reelIds)
         ]);
-        if(likeResult.error)throw likeResult.error;if(commentResult.error)throw commentResult.error;
+        if(likeResult.error)throw likeResult.error;if(commentResult.error)throw commentResult.error;if(shareResult.error)throw shareResult.error;
         const counts={};(likeResult.data||[]).forEach(x=>counts[x.reel_id]=(counts[x.reel_id]||0)+1);
         setBolis(counts);setMyBolis((likeResult.data||[]).filter(x=>x.user_id===userId).map(x=>x.reel_id));
+        const shared={};(shareResult.data||[]).forEach(x=>shared[x.reel_id]=(shared[x.reel_id]||0)+1);setShareCounts(shared);
         const commentRows=commentResult.data||[];
         const commentAuthors=[...new Set(commentRows.map(x=>x.author_id).filter(id=>!profileMap[id]))];
         if(commentAuthors.length){
@@ -68,7 +72,7 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
         }
         const grouped={};commentRows.forEach(c=>(grouped[c.reel_id]||(grouped[c.reel_id]=[])).push({...c,author_name:profileMap[c.author_id]?.name||'BOLI member'}));
         setComments(grouped);
-      }else{setBolis({});setMyBolis([]);setComments({});}
+      }else{setBolis({});setMyBolis([]);setComments({});setShareCounts({});}
     }catch(e){setError(e.message||'Could not load BOLI Reels.');}
     finally{setLoading(false);}
   },[userId]);
@@ -145,11 +149,15 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
 
   async function share(reel){
     const url=new URL('/',window.location.origin);url.searchParams.set('reel',reel.id);
-    const shareData={title:'BOLI Reel',text:reel.caption.slice(0,180),url:url.toString()};
+    setError('');setNotice('');
     try{
-      if(navigator.share){await navigator.share(shareData);return;}
-      await navigator.clipboard.writeText(url.toString());setNotice('Reel link copied. Share it with your community.');
-    }catch(e){if(e?.name!=='AbortError'){try{window.prompt('Copy this BOLI Reel link:',url.toString());}catch{setError('Could not open sharing options.');}}}
+      const result=await shareBoliContent({title:'BOLI Reel',text:(reel.caption||'A video shared in BOLI').slice(0,180),url:url.toString()});
+      if(result.cancelled)return;
+      const {error}=await supabase.from('boli_reel_shares').insert({reel_id:reel.id,shared_by:userId});
+      if(error)console.warn('BOLI Reel share count could not be saved:',error.message);
+      else setShareCounts(v=>({...v,[reel.id]:(v[reel.id]||0)+1}));
+      setNotice(result.copied?'Reel link copied. Choose a contact or app to share it.':'Reel shared.');
+    }catch(e){setError(e.message||'Could not share this Reel. Please try again.');}
   }
 
   async function remove(reel){
@@ -192,7 +200,7 @@ export default function Reels({ userId, userName, creatorRankings = [], followed
       <div className="reel-author-row"><button type="button" className="reel-author-button" onClick={()=>{setActiveCreator(reel.created_by);setCreatorFilter(reel.created_by)}}><span className="reel-avatar">{profiles[reel.created_by]?.avatar?<img src={profiles[reel.created_by].avatar} alt=""/>:(profiles[reel.created_by]?.name||'B').slice(0,1).toUpperCase()}</span><span><strong>{profiles[reel.created_by]?.name||'BOLI member'}</strong><small>{new Date(reel.created_at).toLocaleDateString()}</small></span></button>{reel.created_by===userId&&<button type="button" className="reel-delete" title="Delete your Reel" onClick={()=>remove(reel)} disabled={busy}><Trash2 size={16}/></button>}</div>
       {reel.media_url?<video className="reel-video" src={reel.media_url} controls playsInline muted loop preload="metadata"/>:<div className="reel-video-missing"><Video size={30}/><span>Video is unavailable. Refresh to try again.</span></div>}
       <p className="reel-caption">{reel.caption}</p>
-      <div className="reel-actions"><button type="button" className={myBolis.includes(reel.id)?'active':''} onClick={()=>toggleBoli(reel)} disabled={busy}><Heart size={17}/><span>Boli</span><b>{bolis[reel.id]||0}</b></button><button type="button" onClick={()=>setOpenComments(v=>({...v,[reel.id]:!v[reel.id]}))}><MessageCircle size={17}/><span>Comment</span><b>{(comments[reel.id]||[]).length}</b></button><button type="button" onClick={()=>share(reel)}><Share2 size={17}/><span>Share</span></button></div>
+      <div className="reel-actions"><button type="button" className={myBolis.includes(reel.id)?'active':''} onClick={()=>toggleBoli(reel)} disabled={busy}><Heart size={17}/><span>Boli</span><b>{bolis[reel.id]||0}</b></button><button type="button" onClick={()=>setOpenComments(v=>({...v,[reel.id]:!v[reel.id]}))}><MessageCircle size={17}/><span>Comment</span><b>{(comments[reel.id]||[]).length}</b></button><button type="button" onClick={()=>share(reel)}><Share2 size={17}/><span>Share</span><b>{shareCounts[reel.id]||0}</b></button></div>
       {openComments[reel.id]&&<div className="reel-comments">{(comments[reel.id]||[]).map(c=><div className="reel-comment" key={c.id}><strong>{c.author_name||'BOLI member'}</strong><span>{c.body}</span></div>)}{!(comments[reel.id]||[]).length&&<small className="muted">Be the first to comment.</small>}<form onSubmit={e=>postComment(e,reel.id)}><input maxLength="1500" value={drafts[reel.id]||''} onChange={e=>setDrafts(v=>({...v,[reel.id]:e.target.value}))} placeholder="Write a comment…" required/><button type="submit" disabled={busy||!(drafts[reel.id]||'').trim()}><Send size={16}/></button></form></div>}
     </article>)}</div>
     {!loading&&!visibleReels.length&&<div className="reels-empty"><Play size={30}/><h3>{search||creatorFilter?'No matching Reels':'The BOLI Reel feed is ready'}</h3><p>{search||creatorFilter?'Try another search or clear the creator filter.':'Share the first short video and bring a moment from your island to the BOLI community.'}</p><button type="button" className="primary-button" onClick={()=>setShowCreate(true)}>Create the first Reel</button></div>}
