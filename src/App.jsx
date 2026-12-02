@@ -5,6 +5,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import PhaseTwo from './PhaseTwo';
 import Reels from './Reels';
+import { shareBoliContent } from './shareContent';
 
 // Native Android sign-in must return to BOLI itself, not remain in Chrome.
 const BOLI_AUTH_REDIRECT_URL = Capacitor.isNativePlatform() ? 'com.boli.vessel://auth/callback' : 'https://boli.addu-dive-hub.com/';
@@ -158,25 +159,10 @@ export default function App(){
   if(memory.flow_permission!=='national')return setError('Only public National Flow memories can be shared.');
   const shareUrl=new URL('/',window.location.origin);
   shareUrl.searchParams.set('memory',artifactId);
-  const url=shareUrl.toString();
-  const shareData={title:memory.title||'A BOLI memory',text:(memory.story||'A memory preserved in BOLI').slice(0,240),url};
   setBusy(true);setError('');setNotice('');
   try{
-   let shared=false, copied=false;
-   if(typeof navigator.share==='function'){
-    try{await navigator.share(shareData);shared=true;}
-    catch(e){if(e?.name==='AbortError')return;}
-   }
-   if(!shared){
-    try{
-     if(navigator.clipboard?.writeText&&window.isSecureContext){await navigator.clipboard.writeText(url);copied=true;}
-     else{
-      const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';field.style.pointerEvents='none';document.body.appendChild(field);field.select();copied=document.execCommand('copy');field.remove();
-     }
-    }catch{copied=false;}
-    if(!copied){window.prompt('Copy this BOLI memory link:',url);copied=true;}
-   }
-   // Sharing itself must still succeed if optional analytics/notification policies block writes.
+   const result=await shareBoliContent({title:memory.title||'A BOLI memory',text:(memory.story||'A memory preserved in BOLI').slice(0,240),url:shareUrl.toString()});
+   if(result.cancelled)return;
    const {error:shareLogError}=await supabase.from('boli_memory_shares').insert({artifact_id:artifactId,shared_by:session.user.id});
    if(!shareLogError){
     setShareCounts(v=>({...v,[artifactId]:(v[artifactId]||0)+1}));
@@ -185,7 +171,7 @@ export default function App(){
      if(notifyError)console.warn('BOLI share notification could not be recorded:',notifyError.message);
     }
    }else console.warn('BOLI share count could not be recorded:',shareLogError.message);
-   setNotice(copied?'Memory link copied. Share it with your community.':'Memory shared successfully.');
+   setNotice(result.copied?'Memory link copied. Choose a contact or app to share it.':'Memory shared.');
   }catch(e){setError(e.message||'Could not share memory. Please try again.');}
   finally{setBusy(false);}
  }
