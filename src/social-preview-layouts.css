@@ -672,3 +672,41 @@
  .reels-creator-discovery-card{flex-basis:100px;min-width:100px}
  .reels-creator-discovery-avatar{width:44px;height:44px}
 }
+
+
+/* Commons refresh — compact island-first layout */
+.commons-kicker{margin:2px 0 7px;color:#83c7c3;font-size:10px;font-weight:800;letter-spacing:2px}
+.commons-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.commons-title-row h1{margin:0;font-size:clamp(29px,6vw,38px);letter-spacing:-1.2px}
+.commons-title-row p{margin:5px 0 0;font-size:13px;color:#91aeb4}
+.commons-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(111,204,190,.2);border-radius:15px;background:rgba(28,151,143,.1);color:#e5d2a3;font-size:20px}
+.phase-two-switch{margin:0 0 23px;padding:4px;border:1px solid rgba(111,204,190,.15);border-radius:14px;background:rgba(7,25,35,.8)}
+.phase-two-switch button{min-height:42px;border-radius:11px}
+.phase-two-switch button.active{background:linear-gradient(120deg,rgba(28,151,143,.24),rgba(7,30,42,.95));color:#c8e9e4;box-shadow:inset 0 0 0 1px rgba(111,204,190,.18)}
+.island-feed-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.island-feed-header h2{margin:3px 0 0;font:500 24px/1.15 'Playfair Display',serif;color:#e6f0ef}
+.commons-create-button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 12px;border:1px solid rgba(111,204,190,.3);border-radius:999px;background:rgba(28,151,143,.12);color:#bde6df;font-size:12px;font-weight:700}
+.island-feed-community-strip{margin:0 0 17px;padding:0 0 13px;border-bottom:1px solid rgba(130,174,183,.13)}
+.island-feed-strip-title{margin-bottom:9px}
+.island-feed-empty{margin:14px 0 20px;padding:26px 18px;border:1px dashed rgba(111,204,190,.2);border-radius:17px;background:rgba(7,25,35,.4);text-align:left}
+.island-feed-empty>svg{color:#86c9c2}
+.island-feed-empty strong{display:block;margin:10px 0 5px;color:#d9e9e8;font-size:16px}
+.island-feed-empty p{margin:0 0 15px;color:#93adb4;font-size:13px;line-height:1.55}
+.community-post-composer{display:flex;flex-direction:column;gap:11px;margin:0 0 19px;padding:14px;border:1px solid rgba(111,204,190,.18);border-radius:16px;background:linear-gradient(145deg,rgba(13,39,49,.85),rgba(5,20,29,.95))}
+.community-post-composer textarea{width:100%;min-height:66px;margin:0;padding:10px 0;border:0;background:transparent;color:#e8f3f3;resize:vertical;font:inherit;font-size:14px}
+.community-post-composer textarea:focus{outline:none}
+.community-compose-tools,.island-feed-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.community-media-pick{display:inline-flex!important;align-items:center;gap:7px;width:max-content;margin:0!important;padding:8px 11px;border:1px solid rgba(111,204,190,.23);border-radius:999px;color:#a9ddd5!important;background:rgba(28,151,143,.08);font-size:12px;cursor:pointer}
+.community-media-pick input{display:none}
+.community-upload-preview{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#020a10}
+.community-post-media{display:block;width:100%;max-height:620px;object-fit:contain;background:#02080d}
+.community-post-composer .primary-button{min-height:38px;padding:8px 15px;font-size:12px}
+.community-post-composer>.muted{font-size:10px;color:#819da5}
+.island-feed-posts{display:flex;flex-direction:column;gap:16px}
+.community-feed-post{overflow:hidden;margin:0;padding:14px 0 0;border:0;border-top:1px solid rgba(130,174,183,.16);border-radius:0;background:transparent;box-shadow:none}
+.community-feed-post header,.community-feed-post .phase-two-post-author{padding:0 14px 10px}
+.community-feed-post>p{padding:0 14px;margin:4px 0 12px;color:#dce9e9;white-space:pre-wrap;line-height:1.55;font-size:14px}
+.community-feed-post .community-post-media{margin-top:8px}
+.community-feed-post header button{border:1px solid rgba(111,204,190,.2);border-radius:999px;padding:6px 10px;background:rgba(28,151,143,.08);color:#a9ddd5;font-size:11px}
+.community-post-composer small{font-size:10px}
+@media(max-width:520px){.commons-title-row{margin-bottom:16px}.commons-title-row h1{font-size:32px}.island-feed-empty{padding:22px 16px}.community-post-media{max-height:68vh}.community-post-composer{padding:12px}}
