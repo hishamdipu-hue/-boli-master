@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import './social-preview-layouts.css';
-import { UsersRound, Plus, Camera, Send, Clock3, X, Search, Image as ImageIcon, RefreshCw } from 'lucide-react';
+import { shareBoliContent } from './shareContent';
+import { UsersRound, Plus, Camera, Send, Clock3, X, Search, Image as ImageIcon, RefreshCw, Heart, MessageCircle, Share2 } from 'lucide-react';
 
 export default function PhaseTwo({ userId, userName }) {
   const [view,setView]=useState('groups');
@@ -25,6 +26,12 @@ export default function PhaseTwo({ userId, userName }) {
   const [postDraft,setPostDraft]=useState('');
   const [postFile,setPostFile]=useState(null);
   const [postPreview,setPostPreview]=useState('');
+  const [postReactions,setPostReactions]=useState({});
+  const [myPostReactions,setMyPostReactions]=useState([]);
+  const [postComments,setPostComments]=useState({});
+  const [commentDrafts,setCommentDrafts]=useState({});
+  const [openPostComments,setOpenPostComments]=useState({});
+  const [postShareCounts,setPostShareCounts]=useState({});
   const postFileRef=useRef(null);
   const [storyDraft,setStoryDraft]=useState('');
   const [storyFile,setStoryFile]=useState(null);
@@ -51,7 +58,20 @@ export default function PhaseTwo({ userId, userName }) {
       if(pe) throw pe;
       const hydratedPosts=await Promise.all((p||[]).map(async post=>{if(!post.media_path)return {...post,media_url:null};const {data}=await supabase.storage.from('boli-community').createSignedUrl(post.media_path,3600);return {...post,media_url:data?.signedUrl||null}}));
       setPosts(hydratedPosts);
-      const profileIds=[...new Set([...storyRows.map(x=>x.user_id),...(p||[]).map(x=>x.author_id)])];
+      const postIds=(p||[]).map(x=>x.id);
+      if(postIds.length){
+        const [reactionResult,commentResult,shareResult]=await Promise.all([
+          supabase.from('boli_group_post_reactions').select('post_id,user_id').in('post_id',postIds),
+          supabase.from('boli_group_post_comments').select('id,post_id,author_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
+          supabase.from('boli_group_post_shares').select('post_id').in('post_id',postIds)
+        ]);
+        if(reactionResult.error)throw reactionResult.error;if(commentResult.error)throw commentResult.error;if(shareResult.error)throw shareResult.error;
+        const reactionCounts={};(reactionResult.data||[]).forEach(x=>reactionCounts[x.post_id]=(reactionCounts[x.post_id]||0)+1);
+        setPostReactions(reactionCounts);setMyPostReactions((reactionResult.data||[]).filter(x=>x.user_id===userId).map(x=>x.post_id));
+        const groupedComments={};(commentResult.data||[]).forEach(x=>(groupedComments[x.post_id]||(groupedComments[x.post_id]=[])).push(x));setPostComments(groupedComments);
+        const shareCounts={};(shareResult.data||[]).forEach(x=>shareCounts[x.post_id]=(shareCounts[x.post_id]||0)+1);setPostShareCounts(shareCounts);
+      }else{setPostReactions({});setMyPostReactions([]);setPostComments({});setPostShareCounts({});}
+      const profileIds=[...new Set([...storyRows.map(x=>x.user_id),...(p||[]).map(x=>x.author_id),...((postIds.length?Object.values((await supabase.from('boli_group_post_comments').select('author_id').in('post_id',postIds)).data||[]):[]).map(x=>x.author_id))])];
       let profileRows=[];
       if(profileIds.length){
         const {data,error:profileError}=await supabase.from('boli_profiles').select('user_id,vessel_name,avatar_path').in('user_id',profileIds);
@@ -74,6 +94,7 @@ export default function PhaseTwo({ userId, userName }) {
   },[userId,activeGroup?.id]);
 
   useEffect(()=>{load();},[load]);
+  useEffect(()=>{const target=new URLSearchParams(window.location.search).get('groupPost');if(target&&posts.length&&groups.length){const post=posts.find(x=>x.id===target);const group=post&&groups.find(x=>x.id===post.group_id);if(group){setView('groups');setActiveGroup(group);}}},[posts,groups]);
   useEffect(()=>{const timer=setInterval(()=>load(),60000);return()=>clearInterval(timer)},[load]);
   useEffect(()=>()=>{if(storyPreview)URL.revokeObjectURL(storyPreview)},[storyPreview]);
 
@@ -115,6 +136,29 @@ export default function PhaseTwo({ userId, userName }) {
       setPostDraft('');setPostFile(null);setPostPreview('');if(postFileRef.current)postFileRef.current.value='';setNotice('Your update was shared with the community.');await load();
     }catch(e){setError(e.message||'Could not publish your update.');}
     finally{setBusy(false);}
+  }
+  async function togglePostReaction(post){
+    const active=myPostReactions.includes(post.id);setBusy(true);setError('');
+    try{
+      if(active){const {error}=await supabase.from('boli_group_post_reactions').delete().eq('post_id',post.id).eq('user_id',userId);if(error)throw error;setMyPostReactions(v=>v.filter(id=>id!==post.id));setPostReactions(v=>({...v,[post.id]:Math.max(0,(v[post.id]||0)-1)}));}
+      else{const {error}=await supabase.from('boli_group_post_reactions').insert({post_id:post.id,user_id:userId});if(error)throw error;setMyPostReactions(v=>[...v,post.id]);setPostReactions(v=>({...v,[post.id]:(v[post.id]||0)+1}));}
+    }catch(e){setError(e.message||'Could not update this reaction.');}finally{setBusy(false);}
+  }
+  async function submitPostComment(e,post){
+    e.preventDefault();const body=(commentDrafts[post.id]||'').trim();if(!body)return;
+    if(body.length>2000){setError('Comments must be 2,000 characters or fewer.');return;}
+    setBusy(true);setError('');
+    try{const {data,error}=await supabase.from('boli_group_post_comments').insert({post_id:post.id,author_id:userId,body}).select('id,post_id,author_id,body,created_at').single();if(error)throw error;
+      setPostComments(v=>({...v,[post.id]:[...(v[post.id]||[]),{...data,author_name:userName||'You'}]}));setCommentDrafts(v=>({...v,[post.id]:''}));
+    }catch(e){setError(e.message||'Could not post your comment.');}finally{setBusy(false);}
+  }
+  async function shareGroupPost(post){
+    const url=new URL('/',window.location.origin);url.searchParams.set('groupPost',post.id);
+    setError('');setNotice('');
+    try{const result=await shareBoliContent({title:'BOLI community post',text:(post.body||'A photo or video shared in a BOLI island community').slice(0,180),url:url.toString()});if(result.cancelled)return;
+      const {error}=await supabase.from('boli_group_post_shares').insert({post_id:post.id,shared_by:userId});if(error)console.warn('BOLI community share count could not be saved:',error.message);else setPostShareCounts(v=>({...v,[post.id]:(v[post.id]||0)+1}));
+      setNotice(result.copied?'Post link copied. Choose a contact or app to share it.':'Post shared.');
+    }catch(e){setError(e.message||'Could not share this community post.');}
   }
   async function publishStory(e){
     e.preventDefault();if(!storyDraft.trim()&&!storyFile)return;
