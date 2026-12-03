@@ -3534,3 +3534,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .bottom-nav .nav-icon-wrap{width:26px!important;height:26px!important;flex-basis:26px!important}
   .bottom-nav .nav-icon-wrap svg{width:23px!important;height:23px!important}
 }
+
+
+/* BOLI bottom navigation: keep all five destinations on one horizontal row. */
+.bottom-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-around!important;width:100%!important;max-width:1040px!important;}
+.bottom-nav>.nav-item{flex:1 1 0!important;width:20%!important;}
