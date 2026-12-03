@@ -3752,3 +3752,40 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     margin-bottom: 10px !important;
   }
 }
+
+
+/* Directly-targeted main BOLI shell animation and independent glow layer. */
+.vessel-view .shell-stage.shell-artwork {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: visible !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-breath-glow {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 62% !important;
+  height: 62% !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  background: radial-gradient(ellipse, rgba(40,255,235,.48) 0%, rgba(40,255,235,.22) 38%, rgba(40,255,235,0) 74%) !important;
+  animation: boli-shell-glow-direct 3.6s ease-in-out infinite !important;
+  will-change: transform, opacity, filter !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-image {
+  position: relative !important;
+  z-index: 1 !important;
+  animation: boli-shell-direct-breathe 3.6s ease-in-out infinite !important;
+  transform-origin: 50% 50% !important;
+  will-change: transform, filter !important;
+}
+@keyframes boli-shell-direct-breathe {
+  0%, 100% { transform: translate3d(0, 4px, 0) scale(.94); filter: brightness(.96) drop-shadow(0 0 8px rgba(38,249,231,.16)); }
+  50% { transform: translate3d(0, -5px, 0) scale(1.06); filter: brightness(1.16) drop-shadow(0 0 26px rgba(38,249,231,.55)); }
+}
+@keyframes boli-shell-glow-direct {
+  0%, 100% { opacity: .28; transform: translate(-50%,-50%) scale(.78); filter: blur(16px); }
+  50% { opacity: 1; transform: translate(-50%,-50%) scale(1.22); filter: blur(25px); }
+}
