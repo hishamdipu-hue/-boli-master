@@ -4392,3 +4392,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     padding:14px 13px 13px !important;
   }
 }
+
+
+/* Spacing-only correction: preserve current shell and panel dimensions. */
+.login-hero {
+  padding-bottom:52px !important;
+  margin-bottom:0 !important;
+}
+.login-hero > .login-shell {
+  margin-bottom:22px !important;
+}
+.login-hero + .auth-panel {
+  margin-top:0 !important;
+  clear:both !important;
+  position:relative !important;
+}
+@media(max-width:700px) {
+  .login-hero {
+    padding-bottom:52px !important;
+  }
+  .login-hero > .login-shell {
+    margin-bottom:22px !important;
+  }
+  .login-hero + .auth-panel {
+    margin-top:0 !important;
+  }
+}
