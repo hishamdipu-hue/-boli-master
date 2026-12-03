@@ -4082,3 +4082,98 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   }
   .login-shell > .shell-stage.shell-artwork { max-width:270px !important; }
 }
+
+
+/* Balanced login composition: slightly larger shell, slightly smaller sign-in panel. */
+.login-hero {
+  width:100% !important;
+  max-width:560px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+.login-shell {
+  width:100% !important;
+  max-width:380px !important;
+  height:clamp(245px,54vw,285px) !important;
+  margin:10px auto 14px !important;
+  flex:0 0 auto !important;
+  overflow:visible !important;
+}
+.login-shell > .shell-stage.shell-artwork {
+  width:100% !important;
+  max-width:380px !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 auto !important;
+  display:grid !important;
+  place-items:center !important;
+}
+.login-shell .shell-body-motion {
+  width:100% !important;
+  height:100% !important;
+  display:grid !important;
+  place-items:center !important;
+}
+.login-shell .shell-body-motion .shell-image {
+  width:94% !important;
+  height:96% !important;
+  max-width:100% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  margin:0 auto !important;
+}
+.auth-panel {
+  width:calc(100% - 28px) !important;
+  max-width:390px !important;
+  margin:0 auto 24px !important;
+  padding:17px 17px 15px !important;
+  border-radius:19px !important;
+}
+.auth-panel .panel-heading {
+  gap:11px !important;
+  margin-bottom:13px !important;
+}
+.auth-panel label {
+  margin:7px 0 !important;
+}
+.auth-panel input,
+.auth-panel select,
+.auth-panel textarea {
+  min-height:43px !important;
+  padding:10px 12px !important;
+}
+.auth-panel .primary-button {
+  min-height:45px !important;
+  margin-top:5px !important;
+}
+@media(max-width:700px) {
+  .login-shell {
+    width:100% !important;
+    max-width:380px !important;
+    height:clamp(235px,55vw,270px) !important;
+    margin:8px auto 12px !important;
+  }
+  .login-shell > .shell-stage.shell-artwork { max-width:380px !important; }
+  .login-shell .shell-body-motion .shell-image {
+    width:94% !important;
+    height:96% !important;
+  }
+  .auth-panel {
+    width:calc(100% - 28px) !important;
+    max-width:390px !important;
+    margin:0 auto 22px !important;
+    padding:16px 16px 14px !important;
+  }
+}
+@media(max-width:380px) {
+  .login-shell {
+    height:225px !important;
+    max-width:330px !important;
+    margin:6px auto 10px !important;
+  }
+  .login-shell > .shell-stage.shell-artwork { max-width:330px !important; }
+  .auth-panel {
+    width:calc(100% - 22px) !important;
+    padding:15px 14px 13px !important;
+  }
+}
