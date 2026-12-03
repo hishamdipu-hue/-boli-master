@@ -3818,3 +3818,73 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     animation-play-state: running !important;
   }
 }
+
+
+/* Main BOLI shell: animate a dedicated wrapper, not the image element itself. */
+.vessel-view .shell-hub-trigger {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:0 !important;
+  width:100% !important;
+  overflow:visible !important;
+}
+.vessel-view .shell-hub-trigger > .shell-stage.shell-artwork {
+  width:100% !important;
+  height:clamp(300px, 76vw, 360px) !important;
+  min-height:300px !important;
+  max-width:460px !important;
+  margin:4px auto 8px !important;
+  overflow:visible !important;
+  display:grid !important;
+  place-items:center !important;
+  position:relative !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-body-motion {
+  position:relative !important;
+  z-index:2 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  transform-origin:50% 50% !important;
+  animation: boli-shell-wrapper-breathe 3.6s ease-in-out infinite alternate !important;
+  animation-play-state:running !important;
+  will-change:transform !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-body-motion > .shell-image {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  object-fit:contain !important;
+  transform:none !important;
+}
+@keyframes boli-shell-wrapper-breathe {
+  from { transform:translate3d(0, 8px, 0) scale(.90); }
+  to { transform:translate3d(0, -8px, 0) scale(1.10); }
+}
+.vessel-view .shell-hub-trigger > .shell-hub-hint {
+  position:relative !important;
+  display:block !important;
+  min-height:25px !important;
+  margin:0 auto 14px !important;
+  line-height:1.5 !important;
+  z-index:3 !important;
+}
+@media(max-width:600px) {
+  .vessel-view .shell-hub-trigger > .shell-stage.shell-artwork {
+    height:clamp(290px, 78vw, 330px) !important;
+    min-height:290px !important;
+    margin-bottom:8px !important;
+  }
+  .vessel-view .shell-stage.shell-artwork > .shell-body-motion {
+    width:110% !important;
+    height:110% !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vessel-view .shell-stage.shell-artwork > .shell-body-motion {
+    animation:boli-shell-wrapper-breathe 3.6s ease-in-out infinite alternate !important;
+  }
+}
