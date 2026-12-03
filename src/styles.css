@@ -4294,3 +4294,101 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media(prefers-reduced-motion:reduce) {
   .login-shell .shell-body-motion { animation:none !important; }
 }
+
+
+/* Final login layout correction: reserve a real gap between shell and card. */
+.login-hero {
+  position:relative !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:16px auto 0 !important;
+  padding:0 16px !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+.login-hero > .login-shell {
+  position:relative !important;
+  display:block !important;
+  flex:0 0 205px !important;
+  width:min(100%,300px) !important;
+  height:205px !important;
+  min-height:205px !important;
+  max-height:205px !important;
+  margin:8px auto 24px !important;
+  padding:0 !important;
+  inset:auto !important;
+  float:none !important;
+  clear:both !important;
+  transform:none !important;
+  overflow:visible !important;
+}
+.login-hero > .login-shell > .shell-stage.shell-artwork {
+  position:relative !important;
+  display:grid !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  margin:0 auto !important;
+  padding:0 !important;
+  inset:auto !important;
+  place-items:center !important;
+  overflow:visible !important;
+}
+.login-hero > .login-shell .shell-body-motion {
+  position:relative !important;
+  display:grid !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 auto !important;
+  place-items:center !important;
+}
+.login-hero > .login-shell .shell-body-motion .shell-image {
+  display:block !important;
+  position:relative !important;
+  box-sizing:border-box !important;
+  width:88% !important;
+  height:94% !important;
+  max-height:100% !important;
+  margin:0 auto !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+.login-hero + .auth-panel {
+  position:relative !important;
+  display:block !important;
+  box-sizing:border-box !important;
+  inset:auto !important;
+  float:none !important;
+  clear:both !important;
+  transform:none !important;
+  width:calc(100% - 28px) !important;
+  max-width:390px !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 auto 24px !important;
+  padding:15px 15px 14px !important;
+  overflow:visible !important;
+}
+@media(max-width:420px) {
+  .login-hero { margin-top:12px !important; }
+  .login-hero > .login-shell {
+    flex-basis:195px !important;
+    height:195px !important;
+    min-height:195px !important;
+    max-height:195px !important;
+    margin-bottom:22px !important;
+  }
+  .login-hero + .auth-panel {
+    width:calc(100% - 24px) !important;
+    margin-top:0 !important;
+    padding:14px 13px 13px !important;
+  }
+}
