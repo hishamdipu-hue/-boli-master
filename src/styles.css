@@ -3888,3 +3888,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     animation:boli-shell-wrapper-breathe 3.6s ease-in-out infinite alternate !important;
   }
 }
+
+
+/* Center the BOLI shell consistently on narrow and wide screens. */
+.vessel-view .shell-hub-trigger {
+  box-sizing:border-box !important;
+  text-align:center !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+.vessel-view .shell-hub-trigger > .shell-stage.shell-artwork {
+  box-sizing:border-box !important;
+  width:100% !important;
+  max-width:460px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  justify-self:center !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-body-motion {
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:100% !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  display:grid !important;
+  place-items:center !important;
+}
+.vessel-view .shell-stage.shell-artwork > .shell-body-motion > .shell-image {
+  box-sizing:border-box !important;
+  width:86% !important;
+  height:90% !important;
+  max-width:100% !important;
+  margin:0 auto !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+}
+@media(max-width:600px) {
+  .vessel-view .shell-stage.shell-artwork > .shell-body-motion {
+    width:100% !important;
+    height:100% !important;
+  }
+  .vessel-view .shell-stage.shell-artwork > .shell-body-motion > .shell-image {
+    width:88% !important;
+    height:90% !important;
+  }
+}
