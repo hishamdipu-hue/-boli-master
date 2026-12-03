@@ -3539,3 +3539,64 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* BOLI bottom navigation: keep all five destinations on one horizontal row. */
 .bottom-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-around!important;width:100%!important;max-width:1040px!important;}
 .bottom-nav>.nav-item{flex:1 1 0!important;width:20%!important;}
+
+
+/* Final bottom navigation polish: even spacing, clear labels, no clipped text. */
+.bottom-nav{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  width:min(100%,820px)!important;
+  max-width:820px!important;
+  margin-inline:auto!important;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav>.nav-item{
+  display:flex!important;
+  flex:1 1 20%!important;
+  width:20%!important;
+  min-width:0!important;
+  min-height:52px!important;
+  padding:5px 1px 4px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  font-size:clamp(8px,2.7vw,10px)!important;
+  line-height:1.15!important;
+  letter-spacing:0!important;
+  font-weight:600!important;
+}
+.bottom-nav>.nav-item .nav-icon-wrap{
+  width:23px!important;
+  height:23px!important;
+  flex:0 0 23px!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.bottom-nav>.nav-item .nav-icon-wrap svg{
+  width:20px!important;
+  height:20px!important;
+}
+.bottom-nav>.nav-item>span:last-child{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  text-align:center!important;
+  text-overflow:clip!important;
+  white-space:nowrap!important;
+  font-size:inherit!important;
+  line-height:1.15!important;
+  letter-spacing:0!important;
+}
+@media(max-width:360px){
+  .bottom-nav{padding-left:4px!important;padding-right:4px!important}
+  .bottom-nav>.nav-item{font-size:8px!important;gap:3px!important}
+  .bottom-nav>.nav-item .nav-icon-wrap{width:21px!important;height:21px!important;flex-basis:21px!important}
+  .bottom-nav>.nav-item .nav-icon-wrap svg{width:19px!important;height:19px!important}
+}
