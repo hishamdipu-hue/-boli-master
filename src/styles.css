@@ -3718,13 +3718,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 @keyframes boli-shell-visible-breath {
   0%, 100% {
-    transform: translate3d(0, 5px, 0) scale(.88) !important;
+    transform: translate3d(0, 5px, 0) scale(.88);
     filter: brightness(.92) saturate(.94)
       drop-shadow(0 8px 15px rgba(0,0,0,.2))
       drop-shadow(0 0 7px rgba(38,249,231,.12));
   }
   50% {
-    transform: translate3d(0, -7px, 0) scale(1.12) !important;
+    transform: translate3d(0, -7px, 0) scale(1.12);
     filter: brightness(1.18) saturate(1.18)
       drop-shadow(0 13px 20px rgba(0,0,0,.18))
       drop-shadow(0 0 30px rgba(38,249,231,.58));
