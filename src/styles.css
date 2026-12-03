@@ -3789,3 +3789,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   0%, 100% { opacity: .28; transform: translate(-50%,-50%) scale(.78); filter: blur(16px); }
   50% { opacity: 1; transform: translate(-50%,-50%) scale(1.22); filter: blur(25px); }
 }
+
+
+/* Force a real, visible motion cycle on the shell itself, including devices
+   configured for reduced motion. Use individual transform properties so other
+   image styling cannot overwrite the breathing movement. */
+.vessel-view .shell-stage.shell-artwork > .shell-image {
+  animation-name: boli-shell-body-motion !important;
+  animation-duration: 3.8s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: infinite !important;
+  animation-direction: alternate !important;
+  animation-fill-mode: both !important;
+  animation-play-state: running !important;
+  scale: 1;
+  translate: 0 0;
+}
+@keyframes boli-shell-body-motion {
+  from { scale: .90; translate: 0 7px; }
+  to   { scale: 1.10; translate: 0 -7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vessel-view .shell-stage.shell-artwork > .shell-image {
+    animation-name: boli-shell-body-motion !important;
+    animation-duration: 3.8s !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: running !important;
+  }
+}
