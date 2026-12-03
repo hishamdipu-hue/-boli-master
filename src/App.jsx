@@ -12,7 +12,7 @@ const BOLI_AUTH_REDIRECT_URL = Capacitor.isNativePlatform() ? 'com.boli.vessel:/
 const ADDU_REVIEW_ORIGIN = 'https://addu-dive-hub.com';
 
 const tabs = [{id:'vessel',label:'BOLI',Icon:Sparkles},{id:'lineage',label:'Lineage',Icon:GitBranch},{id:'flow',label:'Raalhugandu',Icon:Waves},{id:'reels',label:'Reels',Icon:Play},{id:'commons',label:'Ravvehin',Icon:UsersRound}];
-function ShellArt(){return <div className="shell-stage shell-artwork" role="img" aria-label="The original ornate golden cowrie shell with glowing turquoise opening"><img className="shell-image" src="https://media.base44.com/images/public/6a3d36bac1b3682f1ed1a2ce/7b5b4e195_a_highly_detailed_cinematic_ultra_realistic_digi.png" alt="Ornate golden cowrie shell glowing turquoise" /></div>}
+function ShellArt(){return <div className="shell-stage shell-artwork" role="img" aria-label="The original ornate golden cowrie shell with glowing turquoise opening"><span className="shell-breath-glow" aria-hidden="true"/><img className="shell-image" style={{animation:"boli-shell-direct-breathe 3.6s ease-in-out infinite",transformOrigin:"50% 50%",willChange:"transform,filter"}} src="https://media.base44.com/images/public/6a3d36bac1b3682f1ed1a2ce/7b5b4e195_a_highly_detailed_cinematic_ultra_realistic_digi.png" alt="Ornate golden cowrie shell glowing turquoise" /></div>}
 
 export default function App(){
  const memoryFileRef = useRef(null);
