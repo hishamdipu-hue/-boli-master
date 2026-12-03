@@ -3938,3 +3938,72 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     height:90% !important;
   }
 }
+
+
+/* Login-page shell alignment: center the animated wrapper as a real block box. */
+.login-hero {
+  width:100% !important;
+  max-width:560px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  text-align:center !important;
+}
+.login-shell {
+  display:block !important;
+  position:relative !important;
+  width:100% !important;
+  max-width:510px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  padding:0 !important;
+  text-align:center !important;
+  overflow:visible !important;
+}
+.login-shell > .shell-stage.shell-artwork {
+  display:grid !important;
+  width:100% !important;
+  max-width:510px !important;
+  height:100% !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  justify-items:center !important;
+  align-items:center !important;
+  left:auto !important;
+  right:auto !important;
+}
+.login-shell .shell-body-motion {
+  display:grid !important;
+  place-items:center !important;
+  width:100% !important;
+  height:100% !important;
+  margin:0 auto !important;
+  position:relative !important;
+  transform-origin:50% 50% !important;
+  animation:boli-shell-wrapper-breathe 3.6s ease-in-out infinite alternate !important;
+  will-change:transform !important;
+}
+.login-shell .shell-body-motion .shell-image {
+  display:block !important;
+  position:relative !important;
+  width:88% !important;
+  height:90% !important;
+  max-width:100% !important;
+  margin:0 auto !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  transform:none !important;
+}
+@media(max-width:700px) {
+  .login-shell { max-width:100% !important; }
+  .login-shell > .shell-stage.shell-artwork { max-width:100% !important; }
+  .login-shell .shell-body-motion { width:100% !important; }
+  .login-shell .shell-body-motion .shell-image {
+    width:88% !important;
+    height:90% !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .login-shell .shell-body-motion {
+    animation:boli-shell-wrapper-breathe 3.6s ease-in-out infinite alternate !important;
+  }
+}
