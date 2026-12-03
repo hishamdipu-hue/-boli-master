@@ -4177,3 +4177,120 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     padding:15px 14px 13px !important;
   }
 }
+
+
+/* Refined login proportions: moderate shell, compact card, guaranteed vertical separation. */
+.login-hero {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  width:100% !important;
+  max-width:430px !important;
+  margin:clamp(12px,2vh,20px) auto 0 !important;
+  padding:0 !important;
+}
+.login-shell {
+  flex:0 0 auto !important;
+  width:100% !important;
+  max-width:310px !important;
+  height:clamp(190px,44vw,220px) !important;
+  margin:4px auto 12px !important;
+  overflow:visible !important;
+}
+.login-shell > .shell-stage.shell-artwork {
+  display:grid !important;
+  width:100% !important;
+  max-width:310px !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 auto !important;
+  place-items:center !important;
+}
+.login-shell .shell-body-motion {
+  width:100% !important;
+  height:100% !important;
+  display:grid !important;
+  place-items:center !important;
+  animation:boli-login-shell-gentle 3.8s ease-in-out infinite alternate !important;
+}
+.login-shell .shell-body-motion .shell-image {
+  width:88% !important;
+  height:92% !important;
+  max-width:100% !important;
+  margin:0 auto !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+}
+@keyframes boli-login-shell-gentle {
+  from { transform:translate3d(0,3px,0) scale(.98); }
+  to { transform:translate3d(0,-3px,0) scale(1.02); }
+}
+.auth-panel {
+  box-sizing:border-box !important;
+  display:block !important;
+  position:relative !important;
+  inset:auto !important;
+  float:none !important;
+  clear:both !important;
+  transform:none !important;
+  width:calc(100% - 30px) !important;
+  max-width:390px !important;
+  min-width:0 !important;
+  margin:0 auto 22px !important;
+  padding:16px 16px 14px !important;
+  border-radius:18px !important;
+  overflow:visible !important;
+}
+.auth-panel .panel-heading {
+  gap:10px !important;
+  margin-bottom:13px !important;
+}
+.auth-panel .panel-heading h2 {
+  font-size:18px !important;
+  line-height:1.2 !important;
+}
+.auth-panel .panel-heading p {
+  font-size:11px !important;
+  line-height:1.4 !important;
+}
+.auth-panel label {
+  margin:8px 0 !important;
+  font-size:11px !important;
+}
+.auth-panel input {
+  min-height:42px !important;
+  padding:10px 12px !important;
+  font-size:15px !important;
+}
+.auth-panel .primary-button {
+  min-height:43px !important;
+  padding:11px 14px !important;
+}
+.auth-panel .text-button {
+  margin-top:8px !important;
+}
+@media(min-width:600px) {
+  .login-hero { margin-top:22px !important; }
+  .login-shell {
+    max-width:320px !important;
+    height:225px !important;
+    margin-bottom:14px !important;
+  }
+  .login-shell > .shell-stage.shell-artwork { max-width:320px !important; }
+}
+@media(max-width:420px) {
+  .login-shell {
+    max-width:290px !important;
+    height:190px !important;
+    margin:2px auto 10px !important;
+  }
+  .login-shell > .shell-stage.shell-artwork { max-width:290px !important; }
+  .auth-panel {
+    width:calc(100% - 24px) !important;
+    padding:15px 14px 13px !important;
+    margin-bottom:18px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .login-shell .shell-body-motion { animation:none !important; }
+}
