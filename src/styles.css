@@ -3678,3 +3678,77 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   0%, 100% { opacity: .22; transform: scale(.78); filter: blur(16px); }
   50% { opacity: 1; transform: scale(1.22); filter: blur(27px); }
 }
+
+
+/* Final fix: animate the actual shell image and reserve a separate line for its hint. */
+.vessel-view .shell-hub-trigger {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+.vessel-view .shell-hub-trigger > .shell-stage.shell-artwork {
+  flex: 0 0 auto !important;
+  height: clamp(235px, 62vw, 275px) !important;
+  min-height: 235px !important;
+  margin: 0 auto 10px !important;
+  overflow: visible !important;
+}
+.vessel-view .shell-hub-trigger > .shell-stage.shell-artwork > .shell-image {
+  display: block !important;
+  width: 66% !important;
+  height: 78% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  transform-origin: 50% 50% !important;
+  animation: boli-shell-visible-breath 3.6s ease-in-out infinite !important;
+  will-change: transform, filter !important;
+}
+.vessel-view .shell-hub-trigger > .shell-hub-hint {
+  position: relative !important;
+  display: inline-flex !important;
+  min-height: 24px !important;
+  margin: 4px auto 12px !important;
+  line-height: 1.4 !important;
+  z-index: 2 !important;
+}
+.vessel-view .shell-hub-trigger + .vessel-name {
+  margin-top: 8px !important;
+}
+@keyframes boli-shell-visible-breath {
+  0%, 100% {
+    transform: translate3d(0, 5px, 0) scale(.88) !important;
+    filter: brightness(.92) saturate(.94)
+      drop-shadow(0 8px 15px rgba(0,0,0,.2))
+      drop-shadow(0 0 7px rgba(38,249,231,.12));
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) scale(1.12) !important;
+    filter: brightness(1.18) saturate(1.18)
+      drop-shadow(0 13px 20px rgba(0,0,0,.18))
+      drop-shadow(0 0 30px rgba(38,249,231,.58));
+  }
+}
+/* Keep the main-shell motion active even when Android requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .vessel-view .shell-hub-trigger > .shell-stage.shell-artwork > .shell-image {
+    animation: boli-shell-visible-breath 3.6s ease-in-out infinite !important;
+    animation-duration: 3.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+@media (max-width: 600px) {
+  .vessel-view .shell-hub-trigger > .shell-stage.shell-artwork {
+    height: 245px !important;
+    min-height: 245px !important;
+    margin-bottom: 8px !important;
+  }
+  .vessel-view .shell-hub-trigger > .shell-stage.shell-artwork > .shell-image {
+    width: 64% !important;
+    height: 76% !important;
+  }
+  .vessel-view .shell-hub-trigger > .shell-hub-hint {
+    margin-bottom: 10px !important;
+  }
+}
